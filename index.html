@@ -1,0 +1,57 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JiNDO GAMES</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="header">
+    <a href="#" class="logo">JiNDO <span>GAMES</span></a>
+    <a href="#games" class="header-link">الألعاب</a>
+  </header>
+
+  <section class="hero">
+    <div class="hero-content">
+      <p class="tag">مرحبًا بك في عالم الألعاب</p>
+      <h1>PLAY <span>YOUR</span> GAME</h1>
+      <p>اختار لعبتك المفضلة وابدأ اللعب فورًا!</p>
+      <a href="#games" class="main-btn">اكتشف الألعاب</a>
+    </div>
+  </section>
+
+  <main id="games" class="library">
+    <h2>🎮 مكتبة الألعاب</h2>
+    <input id="search" type="search" placeholder="ابحث عن لعبة...">
+
+    <div id="categories" class="categories"></div>
+
+    <div class="games-heading">
+      <h3 id="sectionTitle">كل الألعاب</h3>
+      <span id="gameCount"></span>
+    </div>
+
+    <div id="gamesGrid" class="games-grid"></div>
+  </main>
+
+  <div id="gameModal" class="modal">
+    <div class="game-window">
+      <div class="game-header">
+        <h2 id="gameTitle">اللعبة</h2>
+        <button id="closeGame" class="close-btn">×</button>
+      </div>
+      <div id="gameArea" class="game-area"></div>
+    </div>
+  </div>
+
+  <footer>
+    <h2>JiNDO GAMES</h2>
+    <p>استمتع بألعابك المفضلة في مكان واحد.</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
