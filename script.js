@@ -115,7 +115,8 @@ function openGame(game) {
     parkour: startParkour,
     laser: startLaser,
     mole: startMole,
-    stars: startStars
+    stars: startStars,
+    horror3d: startHorror3D
   };
 
   starters[game.id]();
@@ -1163,7 +1164,7 @@ function startHorror3D() {
     const ceiling=new THREE.Mesh(new THREE.PlaneGeometry(26,26),new THREE.MeshStandardMaterial({color:0x090b10,side:THREE.DoubleSide}));
     ceiling.rotation.x=Math.PI/2; ceiling.position.y=3.2; scene.add(ceiling);
     addWall(0,-12.5,26,1); addWall(0,12.5,26,1); addWall(-12.5,0,1,26); addWall(12.5,0,1,26);
-    addWall(-6,5,1,8); addWall(3,4,1,9); addWall(-2,-2,8,1); addWall(7,-5,1,8); addWall(-6,-7,1,7); addWall(0,-9,8,1);
+    /* ممرات مفتوحة حتى يستطيع اللاعب الوصول إلى المفاتيح وباب الخروج */
     exitDoor=new THREE.Mesh(new THREE.BoxGeometry(2.2,2.8,.25),new THREE.MeshStandardMaterial({color:0x35251e}));
     exitDoor.position.set(0,1.4,-11.85); scene.add(exitDoor);
     const lamp=new THREE.PointLight(0x9b4b35,.9,6); lamp.position.set(0,2.7,-10); scene.add(lamp);
@@ -1238,3 +1239,49 @@ function startHorror3D() {
 
 createCategories();
 renderGames();
+
+/* ترحيب الموقع وموسيقى خلفية أصلية مولّدة برمجيًا */
+let jindoAudioContext = null;
+let jindoMusicTimer = null;
+let jindoMusicStep = 0;
+function toggleJindoMusic() {
+  const control = document.getElementById("musicToggle");
+  if (!control) return;
+  if (jindoMusicTimer) {
+    clearInterval(jindoMusicTimer);
+    jindoMusicTimer = null;
+    control.textContent = "♫ تشغيل الموسيقى";
+    control.classList.remove("playing");
+    return;
+  }
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtx) { control.textContent = "الصوت غير مدعوم"; return; }
+  jindoAudioContext = jindoAudioContext || new AudioCtx();
+  jindoAudioContext.resume();
+  const melody = [392,494,587,494,440,523,659,523,392,494,587,784,659,587,494,440];
+  function playNote() {
+    if (!jindoAudioContext) return;
+    const now = jindoAudioContext.currentTime;
+    const osc = jindoAudioContext.createOscillator();
+    const gain = jindoAudioContext.createGain();
+    osc.type = "sine";
+    osc.frequency.value = melody[jindoMusicStep % melody.length];
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.045, now + 0.035);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
+    osc.connect(gain); gain.connect(jindoAudioContext.destination);
+    osc.start(now); osc.stop(now + 0.44);
+    jindoMusicStep++;
+  }
+  playNote();
+  jindoMusicTimer = setInterval(playNote, 430);
+  control.textContent = "♫ إيقاف الموسيقى";
+  control.classList.add("playing");
+}
+document.addEventListener("DOMContentLoaded", () => {
+  const welcome = document.getElementById("welcomeScreen");
+  const enter = document.getElementById("enterSite");
+  const music = document.getElementById("musicToggle");
+  if (enter && welcome) enter.addEventListener("click", () => welcome.classList.add("hidden"));
+  if (music) music.addEventListener("click", toggleJindoMusic);
+});
