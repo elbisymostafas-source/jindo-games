@@ -400,3 +400,31 @@ footer h2 {
     padding: 15px;
   }
 }
+
+/* JiNDO visual polish + 3D horror */
+:root{color-scheme:dark}
+body{background:radial-gradient(circle at 50% -10%,#123b48 0,#07131a 48%)}
+.header{position:sticky;top:0;z-index:5;backdrop-filter:blur(14px);background:rgba(7,22,30,.94)}
+.hero{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#126b60 0,#0a3543 48%,#07131a 100%)}
+.hero-content{position:relative;z-index:1}
+.main-btn,.game-info button,.game-btn{transition:transform .18s ease,filter .18s ease,box-shadow .18s ease}
+.main-btn:hover,.game-info button:hover,.game-btn:hover{transform:translateY(-2px);filter:brightness(1.12);box-shadow:0 8px 24px #00b77d30}
+#search:focus{border-color:#19e6a1;box-shadow:0 0 0 3px #19e6a126}
+.category-btn{transition:.18s ease}
+.category-btn:hover{border-color:#19e6a1;transform:translateY(-2px)}
+.game-card{box-shadow:0 12px 28px #0003}
+.game-info button{background:linear-gradient(100deg,#087b70,#087bd5)}
+.game-window{max-width:900px;box-shadow:0 25px 80px #0009}
+.game-canvas{max-width:100%}
+.horror-hud{display:flex;flex-direction:column;gap:8px;text-align:right;margin-bottom:12px}
+.horror-hud strong{color:#ff6478;letter-spacing:2px;font-size:17px}
+.horror-hud span{float:left;color:#ffd45c;font-weight:bold}
+.horror-hud p{color:#c4d2dc;line-height:1.6}
+.horror-stage{width:100%;min-height:260px;background:#03050a;border:1px solid #56313c;border-radius:12px;overflow:hidden;box-shadow:inset 0 0 45px #000}
+.horror-canvas{width:100%;height:auto;display:block;cursor:crosshair;touch-action:none}
+.horror-loading{padding:55px 15px;color:#e3b4bd}
+.horror-controls{display:flex;flex-direction:column;align-items:center;gap:5px;margin-top:10px}
+.horror-controls>div{display:flex;gap:8px}
+.horror-controls .game-btn{min-width:54px}
+.horror-result{color:#ffd45c!important;font-weight:bold}
+@media(max-width:600px){.games-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.game-cover{height:115px}.game-info{padding:12px}.game-info h3{font-size:16px}.game-info p{font-size:12px}.horror-stage{min-height:220px}}
