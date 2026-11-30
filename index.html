@@ -4,67 +4,103 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#07131a">
   <title>JiNDO GAMES</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
+  <!-- شاشة الترحيب -->
   <div id="welcomeScreen" class="welcome-screen">
-    <div class="welcome-card"><div class="welcome-mark">🎮</div><p>مرحبًا بك في</p><h1>JiNDO GAMES</h1><p class="welcome-en">WELCOME TO JiNDO GAMES</p><button id="enterSite" class="main-btn">دخول الموقع · ENTER</button></div>
+    <div class="welcome-box">
+      <div class="welcome-logo">JiNDO <span>GAMES</span></div>
+      <h1>مرحباً بك في عالم الألعاب!</h1>
+      <p>استعد لتجربة ألعاب ممتعة ومغامرات جديدة.</p>
+      <button id="enterSite" class="main-btn">دخول الموقع</button>
+    </div>
   </div>
 
+  <!-- شريط الموقع -->
   <header class="header">
     <a href="#" class="logo">JiNDO <span>GAMES</span></a>
-    <div class="header-actions"><button id="musicToggle" class="music-toggle" type="button">♫ تشغيل الموسيقى</button><a href="#games" class="header-link">الألعاب</a></div>
+    <nav>
+      <a href="#games">الألعاب</a>
+      <a href="#plus">JiNDO PLUS</a>
+    </nav>
+    <button id="musicToggle" class="music-btn">🔊 تشغيل الموسيقى</button>
   </header>
 
+  <!-- الواجهة الرئيسية -->
   <section class="hero">
     <div class="hero-content">
-      <p class="tag">مرحبًا بك في عالم الألعاب</p>
+      <p class="tag">مرحباً بك في JiNDO GAMES</p>
       <h1>PLAY <span>YOUR</span> GAME</h1>
-      <p>اختار لعبتك المفضلة وابدأ اللعب فورًا!</p>
+      <p>اختار لعبتك المفضلة وابدأ المغامرة!</p>
       <a href="#games" class="main-btn">اكتشف الألعاب</a>
+    </div>
+    <div class="hero-decoration">🎮</div>
+  </section>
+
+  <!-- مكتبة الألعاب -->
+  <main id="games" class="library">
+    <div class="section-intro">
+      <span class="tag">مكتبة الألعاب</span>
+      <h2>اكتشف ألعابك المفضلة</h2>
+      <p>مجموعة متنوعة من الألعاب في مكان واحد.</p>
+    </div>
+
+    <input id="search" type="search" placeholder="🔎 ابحث عن لعبة...">
+
+    <div class="categories" id="categories"></div>
+
+    <div class="games-heading">
+      <h3 id="sectionTitle">كل الألعاب</h3>
+      <span id="gameCount"></span>
+    </div>
+
+    <div id="gamesGrid" class="games-grid"></div>
+  </main>
+
+  <!-- JiNDO PLUS -->
+  <section id="plus" class="plus-section">
+    <div class="plus-card">
+      <div class="plus-icon">👑</div>
+      <span class="tag">العضوية المميزة</span>
+      <h2>JiNDO <span>PLUS</span></h2>
+      <p>اطلب الانضمام إلى العضوية المميزة.</p>
+      <div class="plus-price">50 <small>جنيه</small></div>
+      <ul>
+        <li>⭐ عضوية JiNDO PLUS</li>
+        <li>🎮 مميزات إضافية عند تفعيلها</li>
+        <li>👑 شارة العضوية المميزة</li>
+      </ul>
+      <a
+        class="main-btn"
+        href="https://github.com/elbisymostafas-source/jindo-games/issues/new"
+        target="_blank"
+        rel="noopener noreferrer">
+        طلب الاشتراك
+      </a>
+      <p class="plus-note">إرسال الطلب لا يعني إتمام الدفع أو تفعيل العضوية تلقائياً.</p>
     </div>
   </section>
 
-  <main id="games" class="library">
-    <div class="library-layout">
-      <aside class="categories-sidebar"><h3>التصنيفات</h3><div id="categories" class="categories"></div></aside>
-      <section class="game-content"><h2>🎮 مكتبة الألعاب</h2><input id="search" type="search" placeholder="ابحث عن لعبة..."><div class="games-heading"><h3 id="sectionTitle">كل الألعاب</h3><span id="gameCount"></span></div><div id="gamesGrid" class="games-grid"></div></section>
-    </div>
-  </main>
-
+  <!-- نافذة تشغيل الألعاب -->
   <div id="gameModal" class="modal">
     <div class="game-window">
       <div class="game-header">
         <h2 id="gameTitle">اللعبة</h2>
-        <button id="closeGame" class="close-btn">×</button>
+        <button id="closeGame" class="close-btn" aria-label="إغلاق">×</button>
       </div>
       <div id="gameArea" class="game-area"></div>
     </div>
   </div>
 
-
-  <section id="plus" class="plus-section">
-    <div class="plus-card">
-      <div class="plus-icon">👑</div>
-      <p class="plus-kicker">JiNDO PREMIUM</p>
-      <h2>اشتراك JiNDO PLUS</h2>
-      <div class="plus-price">50 <small>جنيه مصري</small></div>
-      <p class="plus-desc">اطلب الانضمام إلى برنامج المساهمين. بعد مراجعة طلبك وموافقتي، يمكنني دعوتك إلى المشروع بصلاحية مناسبة من خلال GitHub.</p>
-      <ul>
-        <li>مراجعة طلبك يدويًا قبل منح الصلاحية</li>
-        <li>إمكانية اقتراح تعديلات والمساهمة في تطوير الموقع</li>
-        <li>صلاحيات GitHub تُمنح بعد الموافقة فقط</li>
-      </ul>
-      <a class="plus-request" href="https://github.com/elbisymostafas-source/jindo-games/issues/new?title=JiNDO%20PLUS%20Access%20Request&body=Hello%2C%20I%20would%20like%20to%20request%20JiNDO%20PLUS%20access.%0A%0AMy%20GitHub%20username%3A%20%0A%0AI%20understand%20that%20access%20is%20granted%20only%20after%20approval." target="_blank" rel="noopener">طلب الاشتراك عبر GitHub</a>
-      <p class="plus-note">إرسال الطلب لا يعني قبول الاشتراك أو تنفيذ الدفع تلقائيًا. لا تكتب كلمة مرورك أو بيانات دفعك في الطلب. صلاحية GitHub تُمنح يدويًا بعد موافقتي.</p>
-    </div>
-  </section>
-
+  <!-- نهاية الموقع -->
   <footer>
     <h2>JiNDO GAMES</h2>
-    <p>استمتع بألعابك المفضلة في مكان واحد.</p>
+    <p>كل الألعاب التي تحبها في مكان واحد.</p>
+    <p>© 2026 JiNDO GAMES</p>
   </footer>
 
   <script src="script.js"></script>

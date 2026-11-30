@@ -1,117 +1,249 @@
 
-const categories = [
-  "كل الألعاب", "أكشن", "مغامرات", "سباق", "رياضة",
-  "ذكاء", "رعب", "قتال", "منصات", "محاكاة",
-  "استراتيجية", "ألغاز", "تعليمية", "أركيد", "تحديات"
-];
+// ==========================================
+// JiNDO GAMES - Main JavaScript
+// ==========================================
 
 const games = [
-  { id: "snake", name: "لعبة الثعبان", icon: "🐍", category: "أركيد", description: "اجمع الطعام وكبر الثعبان." },
-  { id: "xo", name: "إكس أو", icon: "❌", category: "ذكاء", description: "تحدى الكمبيوتر في إكس أو." },
-  { id: "memory", name: "لعبة الذاكرة", icon: "🧠", category: "ألغاز", description: "اعثر على الصور المتشابهة." },
-  { id: "guess", name: "خمن الرقم", icon: "🔢", category: "تحديات", description: "اكتشف الرقم الصحيح." },
-  { id: "rps", name: "حجر ورقة مقص", icon: "✊", category: "رياضة", description: "العب ضد الكمبيوتر." },
-  { id: "click", name: "اختبار السرعة", icon: "⚡", category: "تحديات", description: "اضغط بسرعة واجمع النقاط." },
-
-  { id: "race", name: "سباق العربيات", icon: "🏎️", category: "سباق", description: "قد عربيتك وتجنب السيارات." },
-  { id: "parkour", name: "مغامرة الباركور", icon: "🏃", category: "منصات", description: "اقفز فوق العقبات واجمع النجوم." },
-  { id: "laser", name: "مسدسات الليزر", icon: "🔫", category: "أكشن", description: "صوّب على الأهداف الكرتونية." },
-  { id: "mole", name: "اضرب الخلد", icon: "🐹", category: "تحديات", description: "اضغط على الخلد قبل اختفائه." },
-  { id: "stars", name: "صائد النجوم", icon: "⭐", category: "مغامرات", description: "اجمع النجوم وتجنب العقبات." },
-  { id: "horror3d", name: "The Dark House", icon: "🏚️", category: "رعب", description: "استكشف البيت المظلم واجمع المفاتيح قبل أن يمسك بك الظل." }
+  { id: "snake", name: "Snake", emoji: "🐍", category: "كلاسيكية", desc: "اجمع الطعام وكبّر الثعبان." },
+  { id: "xo", name: "X-O", emoji: "❌", category: "ذكاء", desc: "تحدى الكمبيوتر في لعبة إكس أو." },
+  { id: "memory", name: "Memory", emoji: "🧠", category: "ذكاء", desc: "اختبر ذاكرتك واكتشف الأزواج." },
+  { id: "guess", name: "Guess Number", emoji: "🔢", category: "ذكاء", desc: "اكتشف الرقم الصحيح." },
+  { id: "rps", name: "Rock Paper Scissors", emoji: "✊", category: "كلاسيكية", desc: "حجر ورقة مقص." },
+  { id: "click", name: "Click Speed", emoji: "⚡", category: "تحديات", desc: "اختبر سرعة ضغطاتك." },
+  { id: "racing", name: "Car Racing", emoji: "🏎️", category: "سباق", desc: "تجنب السيارات واجمع النقاط." },
+  { id: "parkour", name: "Parkour", emoji: "🏃", category: "مغامرات", desc: "اقفز فوق العقبات." },
+  { id: "laser", name: "Laser Escape", emoji: "🔴", category: "تحديات", desc: "تجنب أشعة الليزر." },
+  { id: "mole", name: "Whack a Mole", emoji: "🐹", category: "تحديات", desc: "اضغط على الخلد بسرعة." },
+  { id: "stars", name: "Star Catcher", emoji: "⭐", category: "مغامرات", desc: "اجمع النجوم وتجنب العقبات." },
+  { id: "horror3d", name: "The Dark House", emoji: "👻", category: "رعب", desc: "استكشف البيت المظلم واجمع المفاتيح." }
 ];
 
-const $ = id => document.getElementById(id);
+const categories = [
+  "الكل", "كلاسيكية", "ذكاء", "تحديات", "سباق",
+  "مغامرات", "رعب", "أكشن", "رياضة", "ألغاز",
+  "منصات", "سرعة", "استراتيجية", "مغامرات 3D", "أخرى"
+];
 
-let selectedCategory = "كل الألعاب";
-let cleanupGame = null;
+let selectedCategory = "الكل";
+let currentGame = null;
+let gameTimers = [];
+let gameFrames = [];
+let audioContext = null;
+let musicPlaying = false;
+let musicTimer = null;
+let musicStep = 0;
 
-function createCategories() {
+// ==========================================
+// عناصر الموقع
+// ==========================================
+
+const gamesGrid = document.getElementById("gamesGrid");
+const searchInput = document.getElementById("search");
+const categoriesBox = document.getElementById("categories");
+const gameModal = document.getElementById("gameModal");
+const gameArea = document.getElementById("gameArea");
+const gameTitle = document.getElementById("gameTitle");
+const gameCount = document.getElementById("gameCount");
+const sectionTitle = document.getElementById("sectionTitle");
+
+function renderCategories() {
+  categoriesBox.innerHTML = "";
+
   categories.forEach(category => {
     const button = document.createElement("button");
-    button.className = "category-btn";
+    button.className = "category-btn" +
+      (selectedCategory === category ? " active" : "");
     button.textContent = category;
 
     button.addEventListener("click", () => {
       selectedCategory = category;
-
-      document.querySelectorAll(".category-btn").forEach(btn => {
-        btn.classList.toggle("active", btn === button);
-      });
-
-      $("sectionTitle").textContent = category;
+      renderCategories();
       renderGames();
     });
 
-    $("categories").appendChild(button);
+    categoriesBox.appendChild(button);
   });
-
-  $("categories").firstElementChild.classList.add("active");
 }
 
 function renderGames() {
-  const search = $("search").value.trim().toLowerCase();
+  const search = searchInput.value.trim().toLowerCase();
 
   const filtered = games.filter(game => {
-    const categoryMatch =
-      selectedCategory === "كل الألعاب" ||
+    const matchesCategory =
+      selectedCategory === "الكل" ||
       game.category === selectedCategory;
 
-    return categoryMatch && game.name.toLowerCase().includes(search);
+    const matchesSearch =
+      game.name.toLowerCase().includes(search) ||
+      game.desc.toLowerCase().includes(search);
+
+    return matchesCategory && matchesSearch;
   });
 
-  $("gameCount").textContent = filtered.length + " لعبة";
-  $("gamesGrid").innerHTML = "";
+  gamesGrid.innerHTML = "";
+  gameCount.textContent = filtered.length + " لعبة";
+  sectionTitle.textContent =
+    selectedCategory === "الكل" ? "كل الألعاب" : selectedCategory;
 
-  if (!filtered.length) {
-    $("gamesGrid").textContent = "لا توجد ألعاب هنا.";
+  if (filtered.length === 0) {
+    gamesGrid.innerHTML =
+      '<div class="no-games">لم يتم العثور على ألعاب.</div>';
     return;
   }
 
   filtered.forEach(game => {
-    const card = document.createElement("div");
+    const card = document.createElement("article");
     card.className = "game-card";
 
-    const cover = document.createElement("div");
-    cover.className = "game-cover";
-    cover.textContent = game.icon;
+    const image = document.createElement("div");
+    image.className = "game-image";
+    image.textContent = game.emoji;
 
     const info = document.createElement("div");
     info.className = "game-info";
 
-    const title = document.createElement("h3");
-    title.textContent = game.name;
+    const name = document.createElement("h3");
+    name.textContent = game.name;
 
     const description = document.createElement("p");
-    description.textContent = game.description;
+    description.textContent = game.desc;
 
-    const button = document.createElement("button");
-    button.textContent = "العب الآن";
-    button.addEventListener("click", () => openGame(game));
+    const playButton = document.createElement("button");
+    playButton.className = "play-btn";
+    playButton.textContent = "▶ العب الآن";
+    playButton.addEventListener("click", () => openGame(game.id));
 
-    info.append(title, description, button);
-    card.append(cover, info);
-    $("gamesGrid").appendChild(card);
+    info.append(name, description, playButton);
+    card.append(image, info);
+    gamesGrid.appendChild(card);
   });
 }
 
-$("search").addEventListener("input", renderGames);
+searchInput.addEventListener("input", renderGames);
 
-function openGame(game) {
-  stopCurrentGame();
+renderCategories();
+renderGames();
 
-  $("gameTitle").textContent = game.name;
-  $("gameArea").innerHTML = "";
-  $("gameModal").classList.add("show");
+// ==========================================
+// شاشة الترحيب
+// ==========================================
 
-  const starters = {
+document.getElementById("enterSite").addEventListener("click", () => {
+  document.getElementById("welcomeScreen").classList.add("hidden");
+});
+
+// ==========================================
+// الموسيقى
+// ==========================================
+
+function playMusicNote(frequency, duration = 0.2) {
+  if (!audioContext) return;
+
+  const oscillator = audioContext.createOscillator();
+  const gain = audioContext.createGain();
+
+  oscillator.type = "triangle";
+  oscillator.frequency.value = frequency;
+
+  gain.gain.setValueAtTime(0.045, audioContext.currentTime);
+  gain.gain.exponentialRampToValueAtTime(
+    0.001,
+    audioContext.currentTime + duration
+  );
+
+  oscillator.connect(gain);
+  gain.connect(audioContext.destination);
+
+  oscillator.start();
+  oscillator.stop(audioContext.currentTime + duration);
+}
+
+function startMusic() {
+  if (!audioContext) {
+    const AudioContextClass =
+      window.AudioContext || window.webkitAudioContext;
+
+    if (!AudioContextClass) {
+      alert("المتصفح لا يدعم تشغيل الموسيقى.");
+      return;
+    }
+
+    audioContext = new AudioContextClass();
+  }
+
+  audioContext.resume();
+  musicPlaying = true;
+
+  const melody = [
+    261.63, 329.63, 392.00, 329.63,
+    293.66, 349.23, 440.00, 349.23,
+    261.63, 329.63, 392.00, 523.25,
+    440.00, 392.00, 329.63, 293.66
+  ];
+
+  musicTimer = setInterval(() => {
+    if (!musicPlaying) return;
+
+    playMusicNote(melody[musicStep % melody.length], 0.22);
+    musicStep++;
+  }, 250);
+
+  document.getElementById("musicToggle").textContent = "🔇 إيقاف الموسيقى";
+}
+
+function stopMusic() {
+  musicPlaying = false;
+  clearInterval(musicTimer);
+  document.getElementById("musicToggle").textContent = "🔊 تشغيل الموسيقى";
+}
+
+document.getElementById("musicToggle").addEventListener("click", () => {
+  if (musicPlaying) stopMusic();
+  else startMusic();
+});
+
+// ==========================================
+// نظام فتح وإغلاق الألعاب
+// ==========================================
+
+function clearGameTasks() {
+  gameTimers.forEach(timer => clearInterval(timer));
+  gameTimers = [];
+
+  gameFrames.forEach(frame => cancelAnimationFrame(frame));
+  gameFrames = [];
+
+  document.onkeydown = null;
+}
+
+function addTimer(timer) {
+  gameTimers.push(timer);
+  return timer;
+}
+
+function addFrame(frame) {
+  gameFrames.push(frame);
+  return frame;
+}
+
+function openGame(id) {
+  closeGame();
+
+  const game = games.find(item => item.id === id);
+  if (!game) return;
+
+  currentGame = id;
+  gameTitle.textContent = game.name;
+  gameModal.classList.add("show");
+
+  const launchers = {
     snake: startSnake,
     xo: startXO,
     memory: startMemory,
     guess: startGuess,
     rps: startRPS,
     click: startClick,
-    race: startRace,
+    racing: startRacing,
     parkour: startParkour,
     laser: startLaser,
     mole: startMole,
@@ -119,128 +251,119 @@ function openGame(game) {
     horror3d: startHorror3D
   };
 
-  starters[game.id]();
-}
-
-function stopCurrentGame() {
-  if (cleanupGame) {
-    cleanupGame();
-    cleanupGame = null;
-  }
+  if (launchers[id]) launchers[id]();
 }
 
 function closeGame() {
-  stopCurrentGame();
-  $("gameModal").classList.remove("show");
-  $("gameArea").innerHTML = "";
+  clearGameTasks();
+  currentGame = null;
+  gameModal.classList.remove("show");
+  gameArea.innerHTML = "";
 }
 
-$("closeGame").addEventListener("click", closeGame);
+document.getElementById("closeGame").addEventListener("click", closeGame);
 
-$("gameModal").addEventListener("click", event => {
-  if (event.target === $("gameModal")) closeGame();
+gameModal.addEventListener("click", event => {
+  if (event.target === gameModal) closeGame();
 });
 
 document.addEventListener("keydown", event => {
-  if (event.key === "Escape") closeGame();
+  if (event.key === "Escape" && gameModal.classList.contains("show")) {
+    closeGame();
+  }
 });
 
-function button(text, action) {
-  const b = document.createElement("button");
-  b.className = "game-btn";
-  b.textContent = text;
-  b.addEventListener("click", action);
-  return b;
+function gameMessage(text) {
+  let message = gameArea.querySelector(".game-message");
+
+  if (!message) {
+    message = document.createElement("p");
+    message.className = "game-message";
+    gameArea.appendChild(message);
+  }
+
+  message.textContent = text;
 }
 
-function say(text) {
-  const p = document.createElement("p");
-  p.className = "game-message";
-  p.textContent = text;
-  $("gameArea").appendChild(p);
-  return p;
+function restartButton(callback) {
+  const button = document.createElement("button");
+  button.textContent = "إعادة اللعب";
+  button.addEventListener("click", callback);
+  gameArea.appendChild(button);
 }
 
-function canvasGame() {
-  const canvas = document.createElement("canvas");
-  canvas.width = 360;
-  canvas.height = 420;
-  canvas.id = "activeCanvas";
-  canvas.className = "game-canvas";
-  $("gameArea").appendChild(canvas);
-  return canvas.getContext("2d");
-}
-
-/* 1 - الثعبان */
+// ==========================================
+// 1 - Snake
+// ==========================================
 
 function startSnake() {
-  const area = $("gameArea");
-
-  area.innerHTML = `
-    <p class="instructions">استخدم الأسهم للتحرك واجمع الطعام.</p>
-    <p class="game-message" id="snakeScore">النقاط: 0</p>
+  gameArea.innerHTML = `
+    <p>استخدم الأسهم لتحريك الثعبان.</p>
+    <p>النقاط: <b id="snakeScore">0</b></p>
+    <canvas id="snakeCanvas" width="360" height="360"></canvas>
+    <p class="game-message" id="snakeMessage">اجمع الطعام!</p>
   `;
 
-  const ctx = canvasGame();
-  const canvas = $("activeCanvas");
-  const size = 18;
-  const cells = 20;
+  const canvas = document.getElementById("snakeCanvas");
+  const ctx = canvas.getContext("2d");
 
-  let snake, food, dx, dy, score, timer, running, over;
+  const size = 18;
+  let snake, food, dx, dy, score, over;
 
   function reset() {
-    clearInterval(timer);
-    snake = [{ x: 10, y: 10 }];
-    food = { x: 5, y: 5 };
-    dx = 0; dy = 0;
+    snake = [{ x: 9, y: 9 }, { x: 8, y: 9 }];
+    food = { x: 15, y: 12 };
+    dx = 1;
+    dy = 0;
     score = 0;
-    running = false;
     over = false;
-    $("snakeScore").textContent = "النقاط: 0";
+    document.getElementById("snakeScore").textContent = "0";
+    document.getElementById("snakeMessage").textContent = "اجمع الطعام!";
     draw();
   }
 
   function draw() {
-    ctx.fillStyle = "#061019";
+    ctx.fillStyle = "#07131a";
     ctx.fillRect(0, 0, 360, 360);
 
-    ctx.fillStyle = "#19e6a1";
+    ctx.fillStyle = "#00e6a0";
     snake.forEach(part => {
-      ctx.fillRect(part.x * size + 1, part.y * size + 1, 16, 16);
+      ctx.fillRect(part.x * size, part.y * size, size - 2, size - 2);
     });
 
-    ctx.fillStyle = "#ff5555";
-    ctx.fillRect(food.x * size + 3, food.y * size + 3, 12, 12);
+    ctx.fillStyle = "#ff4757";
+    ctx.fillRect(food.x * size, food.y * size, size - 2, size - 2);
   }
 
   function tick() {
-    const head = { x: snake[0].x + dx, y: snake[0].y + dy };
-    const eating = head.x === food.x && head.y === food.y;
-    const body = eating ? snake : snake.slice(0, -1);
+    if (over) return;
+
+    const head = {
+      x: snake[0].x + dx,
+      y: snake[0].y + dy
+    };
 
     if (
-      head.x < 0 || head.y < 0 ||
-      head.x >= cells || head.y >= cells ||
-      body.some(p => p.x === head.x && p.y === head.y)
+      head.x < 0 || head.x >= 20 ||
+      head.y < 0 || head.y >= 20 ||
+      snake.some(part => part.x === head.x && part.y === head.y)
     ) {
-      clearInterval(timer);
       over = true;
-      say("انتهت اللعبة! نقاطك: " + score);
+      document.getElementById("snakeMessage").textContent =
+        "انتهت اللعبة! نقاطك: " + score;
       return;
     }
 
     snake.unshift(head);
 
-    if (eating) {
-      score++;
-      $("snakeScore").textContent = "النقاط: " + score;
+    if (head.x === food.x && head.y === food.y) {
+      score += 10;
+      document.getElementById("snakeScore").textContent = score;
 
-      do {
-        food = {
-          x: Math.floor(Math.random() * cells),
-          y: Math.floor(Math.random() * cells)
-        };
-      } while (snake.some(p => p.x === food.x && p.y === food.y));
+      food = {
+        x: Math.floor(Math.random() * 20),
+        y: Math.floor(Math.random() * 20)
+      };
     } else {
       snake.pop();
     }
@@ -248,1040 +371,1004 @@ function startSnake() {
     draw();
   }
 
-  function keyHandler(e) {
-    const dirs = {
+  document.onkeydown = event => {
+    const keys = {
       ArrowUp: [0, -1],
       ArrowDown: [0, 1],
       ArrowLeft: [-1, 0],
       ArrowRight: [1, 0]
     };
 
-    if (!dirs[e.key]) return;
-    e.preventDefault();
+    if (!keys[event.key]) return;
+    event.preventDefault();
 
-    const [nx, ny] = dirs[e.key];
+    const [newX, newY] = keys[event.key];
 
-    if (nx === -dx && dx !== 0) return;
-    if (ny === -dy && dy !== 0) return;
-
-    if (over) return;
-
-    dx = nx;
-    dy = ny;
-
-    if (!running) {
-      running = true;
-      timer = setInterval(tick, 130);
+    if (newX !== -dx || newY !== -dy) {
+      dx = newX;
+      dy = newY;
     }
-  }
-
-  document.addEventListener("keydown", keyHandler);
-  area.appendChild(button("إعادة اللعب", reset));
-  reset();
-
-  cleanupGame = () => {
-    clearInterval(timer);
-    document.removeEventListener("keydown", keyHandler);
   };
+
+  addTimer(setInterval(tick, 130));
+  restartButton(reset);
+  reset();
 }
 
-/* 2 - إكس أو */
+// ==========================================
+// 2 - X-O
+// ==========================================
 
 function startXO() {
-  const area = $("gameArea");
   let board = Array(9).fill("");
   let finished = false;
 
-  const status = document.createElement("p");
-  status.className = "game-message";
-  status.textContent = "أنت X والكمبيوتر O";
-  area.appendChild(status);
+  gameArea.innerHTML = `
+    <h3>أنت X والكمبيوتر O</h3>
+    <div id="xoBoard" style="display:grid;grid-template-columns:repeat(3,85px);gap:7px;justify-content:center;margin:20px auto"></div>
+    <p class="game-message" id="xoMessage">دورك!</p>
+  `;
 
-  const boardBox = document.createElement("div");
-  boardBox.className = "xo-board";
-  area.appendChild(boardBox);
+  const boardBox = document.getElementById("xoBoard");
+  const message = document.getElementById("xoMessage");
 
   function winner() {
     const lines = [
-      [0,1,2], [3,4,5], [6,7,8],
-      [0,3,6], [1,4,7], [2,5,8],
-      [0,4,8], [2,4,6]
+      [0,1,2],[3,4,5],[6,7,8],
+      [0,3,6],[1,4,7],[2,5,8],
+      [0,4,8],[2,4,6]
     ];
 
-    for (const [a,b,c] of lines) {
-      if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+    for (const line of lines) {
+      const [a,b,c] = line;
+      if (board[a] && board[a] === board[b] && board[b] === board[c]) {
         return board[a];
       }
     }
 
-    return board.every(Boolean) ? "تعادل" : null;
+    return board.every(Boolean) ? "draw" : null;
   }
 
-  function draw() {
+  function render() {
     boardBox.innerHTML = "";
 
-    board.forEach((value, i) => {
+    board.forEach((value, index) => {
       const cell = document.createElement("button");
-      cell.className = "xo-cell";
-      cell.textContent = value;
+      cell.textContent = value || " ";
+      cell.style.height = "80px";
+      cell.style.fontSize = "30px";
 
       cell.addEventListener("click", () => {
-        if (finished || board[i]) return;
+        if (finished || board[index]) return;
 
-        board[i] = "X";
+        board[index] = "X";
+        render();
+
         let result = winner();
+        if (result) return end(result);
 
-        if (result) {
-          finish(result);
-          draw();
-          return;
-        }
+        const empty = board
+          .map((v, i) => v ? null : i)
+          .filter(v => v !== null);
 
-        const empty = board.map((v, j) => v ? null : j).filter(v => v !== null);
-        const choice = empty[Math.floor(Math.random() * empty.length)];
-        board[choice] = "O";
+        if (!empty.length) return;
+
+        const computerMove =
+          empty[Math.floor(Math.random() * empty.length)];
+
+        board[computerMove] = "O";
+        render();
 
         result = winner();
-        if (result) finish(result);
-
-        draw();
+        if (result) end(result);
       });
 
       boardBox.appendChild(cell);
     });
   }
 
-  function finish(result) {
+  function end(result) {
     finished = true;
-    status.textContent =
-      result === "تعادل" ? "تعادل!" :
-      result === "X" ? "أنت فزت! 🎉" :
+    message.textContent =
+      result === "draw" ? "تعادل!" :
+      result === "X" ? "مبروك! لقد فزت!" :
       "الكمبيوتر فاز!";
   }
 
-  function restart() {
+  function reset() {
     board = Array(9).fill("");
     finished = false;
-    status.textContent = "أنت X والكمبيوتر O";
-    draw();
+    message.textContent = "دورك!";
+    render();
   }
 
-  area.appendChild(button("إعادة اللعب", restart));
-  draw();
-  cleanupGame = () => {};
+  restartButton(reset);
+  render();
 }
 
-/* 3 - الذاكرة */
+// ==========================================
+// 3 - Memory
+// ==========================================
 
 function startMemory() {
-  const area = $("gameArea");
-  const symbols = ["🐱","🐶","🚀","⚽","🍎","🎮","⭐","🚗"];
-  const cards = [...symbols, ...symbols].sort(() => Math.random() - .5);
+  const symbols = ["🚀", "🎮", "👾", "🔥", "⭐", "💎"];
+  let cards = [...symbols, ...symbols].sort(() => Math.random() - 0.5);
+  let selected = [];
+  let matched = [];
+  let locked = false;
 
-  let first = null, second = null, locked = false;
-  let matches = 0, timeout;
-
-  const status = say("اعثر على كل الأزواج!");
-  const board = document.createElement("div");
-  board.className = "memory-board";
-  area.appendChild(board);
-
-  cards.forEach(symbol => {
-    const b = document.createElement("button");
-    b.className = "memory-card";
-    b.textContent = "؟";
-    b.dataset.symbol = symbol;
-
-    b.addEventListener("click", () => {
-      if (locked || b === first || b.classList.contains("matched")) return;
-
-      b.textContent = symbol;
-
-      if (!first) {
-        first = b;
-        return;
-      }
-
-      second = b;
-      locked = true;
-
-      if (first.dataset.symbol === second.dataset.symbol) {
-        first.classList.add("matched");
-        second.classList.add("matched");
-        matches++;
-        first = null;
-        second = null;
-        locked = false;
-
-        if (matches === 8) status.textContent = "ممتاز! فزت 🎉";
-      } else {
-        timeout = setTimeout(() => {
-          first.textContent = "؟";
-          second.textContent = "؟";
-          first = null;
-          second = null;
-          locked = false;
-        }, 800);
-      }
-    });
-
-    board.appendChild(b);
-  });
-
-  area.appendChild(button("لعبة جديدة", startMemory));
-  cleanupGame = () => clearTimeout(timeout);
-}
-
-/* 4 - تخمين الرقم */
-
-function startGuess() {
-  const area = $("gameArea");
-  const secret = Math.floor(Math.random() * 100) + 1;
-  let attempts = 0, finished = false;
-
-  area.innerHTML = `
-    <h3>خمن رقمًا من 1 إلى 100</h3>
-    <p class="instructions">حاول الوصول للرقم الصحيح.</p>
-    <input id="guessInput" type="number" min="1" max="100" placeholder="الرقم">
-    <p class="game-message" id="guessResult"></p>
-    <div id="guessButtons"></div>
+  gameArea.innerHTML = `
+    <h3>اعثر على كل زوج متشابه</h3>
+    <div id="memoryBoard" style="display:grid;grid-template-columns:repeat(4,65px);gap:8px;justify-content:center;margin:20px auto"></div>
+    <p class="game-message" id="memoryMessage">الأزواج: 0 / 6</p>
   `;
 
-  function check() {
-    if (finished) return;
+  const board = document.getElementById("memoryBoard");
+  const message = document.getElementById("memoryMessage");
 
-    const value = Number($("guessInput").value);
+  function render() {
+    board.innerHTML = "";
+
+    cards.forEach((symbol, index) => {
+      const button = document.createElement("button");
+      button.style.width = "65px";
+      button.style.height = "65px";
+      button.style.fontSize = "25px";
+
+      button.textContent =
+        matched.includes(index) || selected.includes(index)
+          ? symbol : "❔";
+
+      button.disabled = matched.includes(index);
+
+      button.addEventListener("click", () => {
+        if (locked || selected.includes(index) ||
+            matched.includes(index)) return;
+
+        selected.push(index);
+        render();
+
+        if (selected.length === 2) {
+          locked = true;
+
+          addTimer(setTimeout(() => {
+            if (cards[selected[0]] === cards[selected[1]]) {
+              matched.push(...selected);
+            }
+
+            selected = [];
+            locked = false;
+
+            message.textContent = "الأزواج: " + matched.length / 2 + " / 6";
+
+            render();
+
+            if (matched.length === cards.length) {
+              message.textContent = "ممتاز! لقد فزت!";
+            }
+          }, 650));
+        }
+      });
+
+      board.appendChild(button);
+    });
+  }
+
+  restartButton(() => startMemory());
+  render();
+}
+
+// ==========================================
+// 4 - Guess Number
+// ==========================================
+
+function startGuess() {
+  let secret = Math.floor(Math.random() * 100) + 1;
+  let attempts = 0;
+
+  gameArea.innerHTML = `
+    <h3>اختر رقمًا من 1 إلى 100</h3>
+    <input id="guessInput" type="number" min="1" max="100" placeholder="اكتب رقمك">
+    <button id="guessButton">تحقق</button>
+    <p class="game-message" id="guessMessage">ابدأ التخمين!</p>
+  `;
+
+  const input = document.getElementById("guessInput");
+  const message = document.getElementById("guessMessage");
+
+  function check() {
+    const value = Number(input.value);
+
     if (!Number.isInteger(value) || value < 1 || value > 100) {
-      $("guessResult").textContent = "اكتب رقمًا صحيحًا من 1 إلى 100.";
+      message.textContent = "اكتب رقمًا صحيحًا من 1 إلى 100.";
       return;
     }
 
     attempts++;
 
     if (value === secret) {
-      $("guessResult").textContent = `مبروك! فزت في ${attempts} محاولة 🎉`;
-      finished = true;
+      message.textContent =
+        "أحسنت! وجدت الرقم في " + attempts + " محاولة.";
+      document.getElementById("guessButton").disabled = true;
+    } else if (value < secret) {
+      message.textContent = "الرقم أكبر من ذلك!";
     } else {
-      $("guessResult").textContent = value < secret ? "الرقم أكبر ⬆️" : "الرقم أصغر ⬇️";
+      message.textContent = "الرقم أصغر من ذلك!";
     }
-
-    $("guessInput").value = "";
   }
 
-  $("guessButtons").appendChild(button("تخمين", check));
-  $("guessButtons").appendChild(button("لعبة جديدة", startGuess));
-
-  $("guessInput").addEventListener("keydown", e => {
+  document.getElementById("guessButton").addEventListener("click", check);
+  input.addEventListener("keydown", e => {
     if (e.key === "Enter") check();
   });
 
-  cleanupGame = () => {};
+  restartButton(() => startGuess());
 }
 
-/* 5 - حجر ورقة مقص */
+// ==========================================
+// 5 - Rock Paper Scissors
+// ==========================================
 
 function startRPS() {
-  const area = $("gameArea");
-  const choices = [
-    { name: "حجر", icon: "✊" },
-    { name: "ورقة", icon: "✋" },
-    { name: "مقص", icon: "✌️" }
-  ];
-
-  area.innerHTML = `
-    <h3>اختار حركتك!</h3>
-    <div class="rps-buttons" id="rpsButtons"></div>
-    <p class="game-message" id="rpsResult"></p>
-    <p id="rpsScore">فوزك: 0 | فوز الكمبيوتر: 0</p>
+  gameArea.innerHTML = `
+    <h3>اختر حركتك</h3>
+    <div style="display:flex;justify-content:center;flex-wrap:wrap">
+      <button data-choice="حجر">✊ حجر</button>
+      <button data-choice="ورقة">✋ ورقة</button>
+      <button data-choice="مقص">✌️ مقص</button>
+    </div>
+    <p class="game-message" id="rpsMessage">اختر لتبدأ!</p>
   `;
 
-  let playerScore = 0, computerScore = 0;
+  const choices = ["حجر", "ورقة", "مقص"];
+  const message = document.getElementById("rpsMessage");
 
-  choices.forEach(choice => {
-    const b = document.createElement("button");
-    b.textContent = choice.icon;
-    b.title = choice.name;
-
-    b.addEventListener("click", () => {
+  gameArea.querySelectorAll("[data-choice]").forEach(button => {
+    button.addEventListener("click", () => {
+      const player = button.dataset.choice;
       const computer = choices[Math.floor(Math.random() * 3)];
+
       let result;
 
-      if (choice.name === computer.name) {
-        result = "تعادل!";
-      } else if (
-        (choice.name === "حجر" && computer.name === "مقص") ||
-        (choice.name === "ورقة" && computer.name === "حجر") ||
-        (choice.name === "مقص" && computer.name === "ورقة")
-      ) {
-        playerScore++;
-        result = "أنت فزت! 🎉";
-      } else {
-        computerScore++;
-        result = "الكمبيوتر فاز!";
-      }
+      if (player === computer) result = "تعادل!";
+      else if (
+        (player === "حجر" && computer === "مقص") ||
+        (player === "ورقة" && computer === "حجر") ||
+        (player === "مقص" && computer === "ورقة")
+      ) result = "أنت فزت!";
+      else result = "الكمبيوتر فاز!";
 
-      $("rpsResult").textContent =
-        `أنت ${choice.icon} | الكمبيوتر ${computer.icon} — ${result}`;
-
-      $("rpsScore").textContent =
-        `فوزك: ${playerScore} | فوز الكمبيوتر: ${computerScore}`;
+      message.textContent =
+        "أنت: " + player + " | الكمبيوتر: " + computer + " | " + result;
     });
-
-    $("rpsButtons").appendChild(b);
   });
 
-  cleanupGame = () => {};
+  restartButton(() => startRPS());
 }
 
-/* 6 - اختبار السرعة */
+// ==========================================
+// 6 - Click Speed
+// ==========================================
 
 function startClick() {
-  const area = $("gameArea");
-  let score = 0, started = false, timeLeft = 10, timer = null;
-
-  area.innerHTML = `
-    <h3>اضغط أكبر عدد ممكن خلال 10 ثوانٍ!</h3>
-    <p class="game-message" id="clickTime">الوقت: 10</p>
-    <h2 id="clickScore">0</h2>
-    <div id="clickControls"></div>
-  `;
-
-  const b = button("ابدأ التحدي", () => {
-    if (started) return;
-
-    score = 0;
-    timeLeft = 10;
-    started = true;
-    $("clickScore").textContent = "0";
-    $("clickTime").textContent = "الوقت: 10";
-    b.textContent = "اضغط هنا بسرعة!";
-
-    timer = setInterval(() => {
-      timeLeft--;
-      $("clickTime").textContent = "الوقت: " + timeLeft;
-
-      if (timeLeft <= 0) {
-        clearInterval(timer);
-        started = false;
-        b.textContent = "ابدأ من جديد";
-        $("clickTime").textContent = "انتهى الوقت! نتيجتك: " + score;
-      }
-    }, 1000);
-  });
-
-  b.addEventListener("click", () => {
-    if (!started) return;
-    score++;
-    $("clickScore").textContent = score;
-  });
-
-  $("clickControls").appendChild(b);
-  cleanupGame = () => clearInterval(timer);
-}
-
-/* 7 - سباق العربيات */
-
-function startRace() {
-  const area = $("gameArea");
-
-  area.innerHTML = `
-    <p class="instructions">استخدم السهمين يمين وشمال أو الأزرار لتجنب السيارات.</p>
-    <p class="game-message" id="raceScore">النقاط: 0</p>
-  `;
-
-  const ctx = canvasGame();
-  const canvas = $("activeCanvas");
-
-  let car = 160;
-  let obstacles = [];
   let score = 0;
-  let frame = 0;
-  let running = false;
-  let over = false;
-  let timer;
+  let time = 10;
+  let started = false;
+  let finished = false;
 
-  const keys = {};
+  gameArea.innerHTML = `
+    <h3>اضغط أكبر عدد ممكن خلال 10 ثوانٍ!</h3>
+    <p>الوقت: <b id="clickTime">10</b></p>
+    <p>النقاط: <b id="clickScore">0</b></p>
+    <button id="clickButton" style="font-size:22px;padding:25px 45px">ابدأ واضغط!</button>
+    <p class="game-message" id="clickMessage">استعد!</p>
+  `;
 
-  function draw() {
-    ctx.fillStyle = "#26343a";
-    ctx.fillRect(0, 0, 360, 420);
+  const button = document.getElementById("clickButton");
+  const message = document.getElementById("clickMessage");
 
-    ctx.fillStyle = "#e5e5e5";
-    ctx.fillRect(85, 0, 5, 420);
-    ctx.fillRect(270, 0, 5, 420);
+  button.addEventListener("click", () => {
+    if (finished) return;
 
-    for (let y = -40; y < 420; y += 80) {
-      ctx.fillStyle = "#fff";
-      ctx.fillRect(175, (y + frame * 5) % 420, 6, 40);
+    if (!started) {
+      started = true;
+
+      addTimer(setInterval(() => {
+        time--;
+        document.getElementById("clickTime").textContent = time;
+
+        if (time <= 0) {
+          finished = true;
+          button.disabled = true;
+          message.textContent = "انتهى الوقت! نتيجتك: " + score;
+        }
+      }, 1000));
     }
 
-    obstacles.forEach(o => {
-      ctx.fillStyle = "#e64c4c";
-      ctx.fillRect(o.x, o.y, 42, 65);
-      ctx.fillStyle = "#b8e7ff";
-      ctx.fillRect(o.x + 7, o.y + 9, 28, 15);
-    });
+    score++;
+    document.getElementById("clickScore").textContent = score;
+  });
 
-    ctx.fillStyle = "#19e6a1";
-    ctx.fillRect(car, 330, 40, 65);
-    ctx.fillStyle = "#b8e7ff";
-    ctx.fillRect(car + 7, 340, 26, 16);
-  }
-
-  function tick() {
-    if (over) return;
-
-    if (keys.ArrowLeft || keys.a) car -= 5;
-    if (keys.ArrowRight || keys.d) car += 5;
-    car = Math.max(95, Math.min(225, car));
-
-    frame++;
-
-    if (frame % 48 === 0) {
-      obstacles.push({
-        x: 100 + Math.floor(Math.random() * 3) * 65,
-        y: -70
-      });
-    }
-
-    obstacles.forEach(o => o.y += 4);
-
-    obstacles = obstacles.filter(o => {
-      if (o.y > 430) {
-        score++;
-        $("raceScore").textContent = "النقاط: " + score;
-        return false;
-      }
-      return true;
-    });
-
-    if (obstacles.some(o =>
-      car < o.x + 42 && car + 40 > o.x &&
-      330 < o.y + 65 && 395 > o.y
-    )) {
-      over = true;
-      clearInterval(timer);
-      say("اصطدمت! نتيجتك: " + score);
-    }
-
-    draw();
-  }
-
-  function keyDown(e) {
-    keys[e.key] = true;
-    if (["ArrowLeft", "ArrowRight"].includes(e.key)) e.preventDefault();
-  }
-
-  function keyUp(e) {
-    keys[e.key] = false;
-  }
-
-  document.addEventListener("keydown", keyDown);
-  document.addEventListener("keyup", keyUp);
-
-  function start() {
-    car = 160;
-    obstacles = [];
-    score = 0;
-    frame = 0;
-    over = false;
-    $("raceScore").textContent = "النقاط: 0";
-    timer = setInterval(tick, 30);
-  }
-
-  const controls = document.createElement("div");
-  controls.className = "control-row";
-
-  const left = button("⬅️ شمال", () => car = Math.max(95, car - 25));
-  const right = button("يمين ➡️", () => car = Math.min(225, car + 25));
-  controls.append(left, right);
-  area.appendChild(controls);
-  area.appendChild(button("ابدأ / أعد السباق", start));
-
-  draw();
-  cleanupGame = () => {
-    clearInterval(timer);
-    document.removeEventListener("keydown", keyDown);
-    document.removeEventListener("keyup", keyUp);
-  };
+  restartButton(() => startClick());
 }
 
-/* 8 - الباركور */
+// ==========================================
+// 7 - Car Racing
+// ==========================================
+
+function startRacing() {
+  gameArea.innerHTML = `
+    <p>استخدم الأسهم يمين وشمال.</p>
+    <p>النقاط: <b id="raceScore">0</b></p>
+    <canvas id="raceCanvas" width="320" height="430"></canvas>
+    <p class="game-message" id="raceMessage">تجنب السيارات!</p>
+  `;
+
+  const canvas = document.getElementById("raceCanvas");
+  const ctx = canvas.getContext("2d");
+
+  let player = 140;
+  let enemy = { x: 70, y: -80 };
+  let score = 0;
+  let speed = 3;
+  let over = false;
+  let left = false;
+  let right = false;
+
+  document.onkeydown = e => {
+    if (e.key === "ArrowLeft") left = true;
+    if (e.key === "ArrowRight") right = true;
+  };
+
+  document.onkeyup = e => {
+    if (e.key === "ArrowLeft") left = false;
+    if (e.key === "ArrowRight") right = false;
+  };
+
+  function drawCar(x, y, color) {
+    ctx.fillStyle = color;
+    ctx.fillRect(x, y, 38, 65);
+    ctx.fillStyle = "#111";
+    ctx.fillRect(x + 5, y + 10, 28, 15);
+    ctx.fillRect(x + 5, y + 43, 28, 12);
+  }
+
+  function frame() {
+    if (currentGame !== "racing") return;
+
+    ctx.fillStyle = "#183b28";
+    ctx.fillRect(0, 0, 320, 430);
+
+    ctx.fillStyle = "#444";
+    ctx.fillRect(45, 0, 230, 430);
+
+    ctx.strokeStyle = "#fff";
+    ctx.setLineDash([20, 20]);
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(160, 0);
+    ctx.lineTo(160, 430);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    if (!over) {
+      if (left) player -= 5;
+      if (right) player += 5;
+      player = Math.max(50, Math.min(232, player));
+
+      enemy.y += speed;
+
+      if (enemy.y > 450) {
+        enemy.y = -80;
+        enemy.x = 55 + Math.random() * 190;
+        score++;
+        speed += 0.12;
+        document.getElementById("raceScore").textContent = score;
+      }
+
+      if (
+        player < enemy.x + 38 &&
+        player + 38 > enemy.x &&
+        350 < enemy.y + 65 &&
+        415 > enemy.y
+      ) {
+        over = true;
+        document.getElementById("raceMessage").textContent =
+          "انتهت اللعبة! نقاطك: " + score;
+      }
+    }
+
+    drawCar(player, 350, "#00e6a0");
+    drawCar(enemy.x, enemy.y, "#ff4757");
+
+    if (!over) addFrame(requestAnimationFrame(frame));
+  }
+
+  frame();
+  restartButton(() => startRacing());
+}
+
+// ==========================================
+// 8 - Parkour
+// ==========================================
 
 function startParkour() {
-  const area = $("gameArea");
-
-  area.innerHTML = `
-    <p class="instructions">اضغط Space أو زر اقفز لتخطي الحواجز.</p>
-    <p class="game-message" id="parkourScore">النقاط: 0</p>
+  gameArea.innerHTML = `
+    <p>اضغط Space للقفز فوق الحواجز.</p>
+    <p>النقاط: <b id="parkourScore">0</b></p>
+    <canvas id="parkourCanvas" width="360" height="220"></canvas>
+    <p class="game-message" id="parkourMessage">انطلق!</p>
   `;
 
-  const ctx = canvasGame();
-  let playerY = 320;
+  const canvas = document.getElementById("parkourCanvas");
+  const ctx = canvas.getContext("2d");
+
+  let y = 150;
   let velocity = 0;
-  let obstacles = [];
+  let obstacle = 360;
   let score = 0;
-  let frame = 0;
   let over = false;
-  let timer;
 
   function jump() {
-    if (over) return;
-    if (playerY >= 320) velocity = -12;
+    if (!over && y >= 149) velocity = -10;
   }
 
-  function draw() {
-    ctx.fillStyle = "#092333";
-    ctx.fillRect(0, 0, 360, 420);
-
-    ctx.fillStyle = "#19e6a1";
-    ctx.fillRect(0, 365, 360, 55);
-
-    ctx.fillStyle = "#087bd5";
-    ctx.fillRect(45, playerY, 35, 45);
-
-    obstacles.forEach(o => {
-      ctx.fillStyle = "#ffb347";
-      ctx.fillRect(o.x, 335, 28, 30);
-    });
-
-    ctx.fillStyle = "#ffe66d";
-    ctx.font = "22px Arial";
-    ctx.fillText("🏃", 45, playerY + 30);
-  }
-
-  function tick() {
-    if (over) return;
-
-    frame++;
-    playerY += velocity;
-    velocity += .6;
-
-    if (playerY > 320) {
-      playerY = 320;
-      velocity = 0;
-    }
-
-    if (frame % 65 === 0) {
-      obstacles.push({ x: 370 });
-    }
-
-    obstacles.forEach(o => o.x -= 5);
-
-    obstacles = obstacles.filter(o => {
-      if (o.x < -30) {
-        score++;
-        $("parkourScore").textContent = "النقاط: " + score;
-        return false;
-      }
-      return true;
-    });
-
-    if (obstacles.some(o =>
-      45 + 35 > o.x && 45 < o.x + 28 &&
-      playerY + 45 > 335
-    )) {
-      over = true;
-      clearInterval(timer);
-      say("انتهى الباركور! نقاطك: " + score);
-    }
-
-    draw();
-  }
-
-  function keyHandler(e) {
+  document.onkeydown = e => {
     if (e.code === "Space" || e.key === "ArrowUp") {
       e.preventDefault();
       jump();
     }
-  }
-
-  document.addEventListener("keydown", keyHandler);
-
-  area.appendChild(button("اقفز!", jump));
-  area.appendChild(button("ابدأ من جديد", start));
-
-  function start() {
-    clearInterval(timer);
-    playerY = 320;
-    velocity = 0;
-    obstacles = [];
-    score = 0;
-    frame = 0;
-    over = false;
-    $("parkourScore").textContent = "النقاط: 0";
-    timer = setInterval(tick, 30);
-    draw();
-  }
-
-  draw();
-  cleanupGame = () => {
-    clearInterval(timer);
-    document.removeEventListener("keydown", keyHandler);
   };
+
+  canvas.addEventListener("click", jump);
+
+  function frame() {
+    if (currentGame !== "parkour") return;
+
+    ctx.fillStyle = "#0b2430";
+    ctx.fillRect(0, 0, 360, 220);
+
+    ctx.fillStyle = "#00b7ff";
+    ctx.fillRect(0, 185, 360, 35);
+
+    if (!over) {
+      velocity += 0.5;
+      y += velocity;
+
+      if (y > 150) {
+        y = 150;
+        velocity = 0;
+      }
+
+      obstacle -= 4;
+
+      if (obstacle < -20) {
+        obstacle = 360 + Math.random() * 100;
+        score++;
+        document.getElementById("parkourScore").textContent = score;
+      }
+
+      if (obstacle < 65 && obstacle > 15 && y > 115) {
+        over = true;
+        document.getElementById("parkourMessage").textContent =
+          "اصطدمت بالحاجز! نقاطك: " + score;
+      }
+    }
+
+    ctx.fillStyle = "#00e6a0";
+    ctx.fillRect(45, y, 28, 35);
+
+    ctx.fillStyle = "#ff4757";
+    ctx.fillRect(obstacle, 145, 20, 40);
+
+    if (!over) addFrame(requestAnimationFrame(frame));
+  }
+
+  frame();
+  restartButton(() => startParkour());
 }
 
-/* 9 - مسدسات الليزر الخيالية */
+// ==========================================
+// 9 - Laser Escape
+// ==========================================
 
 function startLaser() {
-  const area = $("gameArea");
-
-  area.innerHTML = `
-    <p class="instructions">
-      لعبة تصويب خيالية: اضغط على الأهداف المضيئة بالماوس واجمع النقاط.
-    </p>
-    <p class="game-message" id="laserScore">النقاط: 0</p>
+  gameArea.innerHTML = `
+    <p>استخدم الأسهم لتحريك المربع الأزرق وتجنب الليزر.</p>
+    <p>النقاط: <b id="laserScore">0</b></p>
+    <canvas id="laserCanvas" width="340" height="300"></canvas>
+    <p class="game-message" id="laserMessage">ابق بعيداً عن الخط الأحمر!</p>
   `;
 
-  const ctx = canvasGame();
-  const canvas = $("activeCanvas");
+  const canvas = document.getElementById("laserCanvas");
+  const ctx = canvas.getContext("2d");
 
-  let targets = [];
+  let player = { x: 160, y: 260 };
+  let lasers = [];
   let score = 0;
-  let timer;
   let over = false;
+  let keys = {};
 
-  function addTarget() {
-    targets.push({
-      x: 25 + Math.random() * 290,
-      y: 35 + Math.random() * 320,
-      size: 15 + Math.random() * 12,
-      color: ["#19e6a1", "#ffcc55", "#39a9ff"][Math.floor(Math.random() * 3)]
-    });
-  }
+  document.onkeydown = e => { keys[e.key] = true; };
+  document.onkeyup = e => { keys[e.key] = false; };
 
-  function draw() {
-    ctx.fillStyle = "#081a2b";
-    ctx.fillRect(0, 0, 360, 420);
+  function frame() {
+    if (currentGame !== "laser") return;
 
-    targets.forEach(t => {
-      ctx.beginPath();
-      ctx.fillStyle = t.color;
-      ctx.arc(t.x, t.y, t.size, 0, Math.PI * 2);
-      ctx.fill();
+    ctx.fillStyle = "#07131a";
+    ctx.fillRect(0, 0, 340, 300);
 
-      ctx.beginPath();
-      ctx.strokeStyle = "white";
-      ctx.lineWidth = 2;
-      ctx.arc(t.x, t.y, t.size - 6, 0, Math.PI * 2);
-      ctx.stroke();
-    });
-  }
+    if (!over) {
+      if (keys.ArrowLeft) player.x -= 4;
+      if (keys.ArrowRight) player.x += 4;
+      if (keys.ArrowUp) player.y -= 4;
+      if (keys.ArrowDown) player.y += 4;
 
-  function hit(e) {
-    if (over) return;
+      player.x = Math.max(8, Math.min(315, player.x));
+      player.y = Math.max(8, Math.min(275, player.y));
 
-    const rect = canvas.getBoundingClientRect();
-    const x = (e.clientX - rect.left) * canvas.width / rect.width;
-    const y = (e.clientY - rect.top) * canvas.height / rect.height;
+      if (Math.random() < 0.035) {
+        lasers.push({
+          x: Math.random() * 320,
+          y: -10,
+          speed: 3 + Math.random() * 3
+        });
+      }
 
-    const index = targets.findIndex(t =>
-      Math.hypot(t.x - x, t.y - y) < t.size + 5
-    );
+      lasers.forEach(laser => {
+        laser.y += laser.speed;
 
-    if (index !== -1) {
-      targets.splice(index, 1);
-      score++;
-      $("laserScore").textContent = "النقاط: " + score;
-      addTarget();
-      draw();
-    }
-  }
-
-  canvas.addEventListener("click", hit);
-
-  for (let i = 0; i < 5; i++) addTarget();
-  draw();
-
-  timer = setInterval(() => {
-    if (over) return;
-    targets.forEach(t => {
-      t.x += Math.random() * 8 - 4;
-      t.y += Math.random() * 8 - 4;
-      t.x = Math.max(20, Math.min(340, t.x));
-      t.y = Math.max(20, Math.min(400, t.y));
-    });
-    draw();
-  }, 250);
-
-  area.appendChild(button("إعادة اللعب", startLaser));
-
-  cleanupGame = () => {
-    over = true;
-    clearInterval(timer);
-    canvas.removeEventListener("click", hit);
-  };
-}
-
-/* 10 - اضرب الخلد */
-
-function startMole() {
-  const area = $("gameArea");
-  let score = 0, time = 20, active = -1, timer, interval;
-  let finished = false;
-
-  area.innerHTML = `
-    <h3>اضغط على الخلد!</h3>
-    <p class="game-message" id="moleTime">الوقت: 20</p>
-    <p class="game-message" id="moleScore">النقاط: 0</p>
-    <div class="mole-grid" id="moleGrid"></div>
-  `;
-
-  const grid = $("moleGrid");
-
-  function draw() {
-    grid.innerHTML = "";
-
-    for (let i = 0; i < 9; i++) {
-      const b = document.createElement("button");
-      b.className = "mole-hole" + (i === active ? " active" : "");
-      b.textContent = i === active ? "🐹" : "🕳️";
-
-      b.addEventListener("click", () => {
-        if (finished) return;
-
-        if (i === active) {
-          score++;
-          $("moleScore").textContent = "النقاط: " + score;
-          active = Math.floor(Math.random() * 9);
-          draw();
+        if (
+          Math.abs(player.x - laser.x) < 15 &&
+          Math.abs(player.y - laser.y) < 15
+        ) {
+          over = true;
+          document.getElementById("laserMessage").textContent =
+            "انتهت اللعبة! نقاطك: " + score;
         }
       });
 
-      grid.appendChild(b);
+      lasers = lasers.filter(laser => laser.y < 320);
+
+      score++;
+      document.getElementById("laserScore").textContent =
+        Math.floor(score / 10);
     }
+
+    ctx.fillStyle = "#00b7ff";
+    ctx.fillRect(player.x - 9, player.y - 9, 18, 18);
+
+    ctx.fillStyle = "#ff334f";
+    lasers.forEach(laser => {
+      ctx.fillRect(laser.x - 15, laser.y, 30, 5);
+    });
+
+    if (!over) addFrame(requestAnimationFrame(frame));
   }
 
-  function start() {
-    clearInterval(timer);
-    clearInterval(interval);
-
-    score = 0;
-    time = 20;
-    finished = false;
-    active = Math.floor(Math.random() * 9);
-
-    $("moleTime").textContent = "الوقت: 20";
-    $("moleScore").textContent = "النقاط: 0";
-
-    draw();
-
-    interval = setInterval(() => {
-      active = Math.floor(Math.random() * 9);
-      draw();
-    }, 700);
-
-    timer = setInterval(() => {
-      time--;
-      $("moleTime").textContent = "الوقت: " + time;
-
-      if (time <= 0) {
-        finished = true;
-        clearInterval(timer);
-        clearInterval(interval);
-        say("انتهى الوقت! نتيجتك: " + score);
-      }
-    }, 1000);
-  }
-
-  area.appendChild(button("ابدأ من جديد", start));
-  start();
-
-  cleanupGame = () => {
-    clearInterval(timer);
-    clearInterval(interval);
-  };
+  frame();
+  restartButton(() => startLaser());
 }
 
-/* 11 - صائد النجوم */
+// ==========================================
+// 10 - Whack a Mole
+// ==========================================
 
-function startStars() {
-  const area = $("gameArea");
+function startMole() {
+  let score = 0;
+  let time = 20;
+  let active = -1;
+  let finished = false;
 
-  area.innerHTML = `
-    <p class="instructions">حرّك اللاعب بالأسهم أو الأزرار واجمع النجوم وتجنب الحواجز.</p>
-    <p class="game-message" id="starsScore">النجوم: 0</p>
+  gameArea.innerHTML = `
+    <h3>اضغط على الخلد عندما يظهر!</h3>
+    <p>الوقت: <b id="moleTime">20</b> | النقاط: <b id="moleScore">0</b></p>
+    <div id="moleBoard" style="display:grid;grid-template-columns:repeat(3,75px);gap:10px;justify-content:center;margin:20px auto"></div>
+    <p class="game-message" id="moleMessage">ابدأ!</p>
   `;
 
-  const ctx = canvasGame();
-  const canvas = $("activeCanvas");
+  const board = document.getElementById("moleBoard");
+  const message = document.getElementById("moleMessage");
+
+  function render() {
+    board.innerHTML = "";
+
+    for (let i = 0; i < 9; i++) {
+      const button = document.createElement("button");
+      button.textContent = active === i ? "🐹" : "🕳️";
+      button.style.width = "75px";
+      button.style.height = "70px";
+      button.style.fontSize = "28px";
+
+      button.addEventListener("click", () => {
+        if (finished || active !== i) return;
+
+        score++;
+        active = -1;
+        document.getElementById("moleScore").textContent = score;
+        render();
+      });
+
+      board.appendChild(button);
+    }
+  }
+
+  addTimer(setInterval(() => {
+    if (finished) return;
+
+    active = Math.floor(Math.random() * 9);
+    render();
+  }, 700));
+
+  addTimer(setInterval(() => {
+    time--;
+    document.getElementById("moleTime").textContent = time;
+
+    if (time <= 0) {
+      finished = true;
+      active = -1;
+      render();
+      message.textContent = "انتهى الوقت! نقاطك: " + score;
+    }
+  }, 1000));
+
+  restartButton(() => startMole());
+  render();
+}
+
+// ==========================================
+// 11 - Star Catcher
+// ==========================================
+
+function startStars() {
+  gameArea.innerHTML = `
+    <p>استخدم الأسهم لجمع النجوم وتجنب المربعات الحمراء.</p>
+    <p>النجوم: <b id="starScore">0</b></p>
+    <canvas id="starCanvas" width="340" height="350"></canvas>
+    <p class="game-message" id="starMessage">اجمع أكبر عدد من النجوم!</p>
+  `;
+
+  const canvas = document.getElementById("starCanvas");
+  const ctx = canvas.getContext("2d");
 
   let player = 160;
-  let stars = [];
-  let blocks = [];
+  let star = { x: 60, y: 30 };
+  let enemy = { x: 220, y: -50 };
   let score = 0;
-  let frame = 0;
   let over = false;
-  let timer;
-  const keys = {};
+  let left = false;
+  let right = false;
 
-  function draw() {
-    ctx.fillStyle = "#081a2b";
-    ctx.fillRect(0, 0, 360, 420);
+  document.onkeydown = e => {
+    if (e.key === "ArrowLeft") left = true;
+    if (e.key === "ArrowRight") right = true;
+  };
 
-    ctx.fillStyle = "#19e6a1";
-    ctx.fillRect(player, 350, 38, 38);
+  document.onkeyup = e => {
+    if (e.key === "ArrowLeft") left = false;
+    if (e.key === "ArrowRight") right = false;
+  };
 
-    ctx.font = "24px Arial";
-    stars.forEach(s => ctx.fillText("⭐", s.x, s.y));
-    blocks.forEach(b => {
-      ctx.fillStyle = "#ff5555";
-      ctx.fillRect(b.x, b.y, 30, 30);
-    });
-  }
+  function frame() {
+    if (currentGame !== "stars") return;
 
-  function tick() {
-    if (over) return;
+    ctx.fillStyle = "#0b1924";
+    ctx.fillRect(0, 0, 340, 350);
 
-    if (keys.ArrowLeft || keys.a) player -= 5;
-    if (keys.ArrowRight || keys.d) player += 5;
+    if (!over) {
+      if (left) player -= 5;
+      if (right) player += 5;
+      player = Math.max(10, Math.min(310, player));
 
-    player = Math.max(0, Math.min(322, player));
+      enemy.y += 3;
 
-    frame++;
-
-    if (frame % 45 === 0) {
-      stars.push({ x: Math.random() * 330, y: -25 });
-    }
-
-    if (frame % 70 === 0) {
-      blocks.push({ x: Math.random() * 330, y: -30 });
-    }
-
-    stars.forEach(s => s.y += 3);
-    blocks.forEach(b => b.y += 4);
-
-    stars = stars.filter(s => {
-      if (s.y > 350 && s.y < 390 && s.x > player - 15 && s.x < player + 50) {
-        score++;
-        $("starsScore").textContent = "النجوم: " + score;
-        return false;
+      if (enemy.y > 350) {
+        enemy.y = -30;
+        enemy.x = Math.random() * 310;
       }
-      return s.y < 430;
-    });
 
-    if (blocks.some(b =>
-      player < b.x + 30 && player + 38 > b.x &&
-      350 < b.y + 30 && 388 > b.y
-    )) {
-      over = true;
-      clearInterval(timer);
-      say("اصطدمت! جمعت " + score + " نجمة.");
+      if (Math.abs(player - star.x) < 20 &&
+          Math.abs(300 - star.y) < 20) {
+        score++;
+        star.x = Math.random() * 310;
+        star.y = 30 + Math.random() * 200;
+        document.getElementById("starScore").textContent = score;
+      }
+
+      if (Math.abs(player - enemy.x) < 20 &&
+          Math.abs(300 - enemy.y) < 20) {
+        over = true;
+        document.getElementById("starMessage").textContent =
+          "انتهت اللعبة! مجموع النجوم: " + score;
+      }
     }
 
-    draw();
+    ctx.font = "25px Arial";
+    ctx.fillText("⭐", star.x, star.y);
+    ctx.fillText("🔴", enemy.x, enemy.y);
+    ctx.fillText("🚀", player - 12, 305);
+
+    if (!over) addFrame(requestAnimationFrame(frame));
   }
 
-  function down(e) {
-    keys[e.key] = true;
-    if (["ArrowLeft", "ArrowRight"].includes(e.key)) e.preventDefault();
-  }
-
-  function up(e) {
-    keys[e.key] = false;
-  }
-
-  document.addEventListener("keydown", down);
-  document.addEventListener("keyup", up);
-
-  function start() {
-    clearInterval(timer);
-    player = 160;
-    stars = [];
-    blocks = [];
-    score = 0;
-    frame = 0;
-    over = false;
-    $("starsScore").textContent = "النجوم: 0";
-    timer = setInterval(tick, 30);
-    draw();
-  }
-
-  const controls = document.createElement("div");
-  controls.className = "control-row";
-  controls.append(
-    button("⬅️", () => player = Math.max(0, player - 25)),
-    button("➡️", () => player = Math.min(322, player + 25))
-  );
-
-  area.appendChild(controls);
-  area.appendChild(button("ابدأ من جديد", start));
-
-  draw();
-  cleanupGame = () => {
-    clearInterval(timer);
-    document.removeEventListener("keydown", down);
-    document.removeEventListener("keyup", up);
-  };
+  frame();
+  restartButton(() => startStars());
 }
 
+// ==========================================
+// 12 - The Dark House (3D)
+// ==========================================
 
-/* 12 - The Dark House: لعبة رعب ثلاثية الأبعاد */
-function startHorror3D() {
-  const area = $("gameArea");
-  area.innerHTML = '<div class="horror-hud"><strong>THE DARK HOUSE</strong><span id="horrorKeys">المفاتيح: 0 / 3</span><p id="horrorMessage">اجمع المفاتيح الثلاثة وافتح باب الخروج. تحرك بـ W A S D.</p></div><div class="horror-stage" id="horrorStage"><p class="horror-loading">جاري تجهيز البيت المظلم...</p></div><div class="horror-controls"><button class="game-btn" data-move="forward">▲</button><div><button class="game-btn" data-move="left">◀</button><button class="game-btn" data-move="back">▼</button><button class="game-btn" data-move="right">▶</button></div><button class="game-btn" id="horrorRestart">إعادة اللعبة</button></div><p class="instructions">على الكمبيوتر: اضغط داخل المشهد لتفعيل الماوس، ثم استخدم WASD للنظر والحركة. على الهاتف استخدم الأزرار.</p>';
-  const stage = $("horrorStage"), message = $("horrorMessage"), keyLabel = $("horrorKeys");
-  let stopped=false, raf=0, renderer=null, scene=null, camera=null, monster=null, exitDoor=null;
-  let yaw=0, pitch=0, pointerLocked=false, found=0, won=false, lost=false;
-  const pressed={}, touchMove={}, walls=[], keys3D=[];
-  let resizeHandler=null;
-  function loadThree() {
-    if (window.THREE) return Promise.resolve();
-    if (window.__jindoThreeLoading) return window.__jindoThreeLoading;
-    window.__jindoThreeLoading = new Promise((resolve,reject)=>{
-      const s=document.createElement("script");
-      s.src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
-      s.onload=resolve; s.onerror=()=>reject(new Error("تعذر تحميل مكتبة 3D. تأكد من اتصال الإنترنت."));
-      document.head.appendChild(s);
-    });
-    return window.__jindoThreeLoading;
-  }
-  function addWall(x,z,w,d) {
-    const m=new THREE.Mesh(new THREE.BoxGeometry(w,3.2,d),new THREE.MeshStandardMaterial({color:0x252832,roughness:1}));
-    m.position.set(x,1.6,z); scene.add(m);
-    walls.push({minX:x-w/2,maxX:x+w/2,minZ:z-d/2,maxZ:z+d/2});
-  }
-  function resize() {
-    if (!renderer || !camera) return;
-    const w=Math.max(300,stage.clientWidth), h=Math.max(230,Math.min(520,Math.round(w*.62)));
-    renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix();
-  }
-  function endGame(text,success) {
-    if (won||lost||stopped) return;
-    won=success; lost=!success; message.textContent=text; message.classList.add("horror-result");
-  }
-  function build() {
-    scene=new THREE.Scene(); scene.background=new THREE.Color(0x03050a); scene.fog=new THREE.FogExp2(0x05070c,.052);
-    camera=new THREE.PerspectiveCamera(72,1,.1,80); camera.position.set(0,1.65,9);
-    renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"low-power"});
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5)); renderer.shadowMap.enabled=false;
-    renderer.outputEncoding=THREE.sRGBEncoding; renderer.domElement.className="horror-canvas";
-    stage.innerHTML=""; stage.appendChild(renderer.domElement); resize();
-    scene.add(new THREE.HemisphereLight(0x68748a,0x101018,.32));
-    const glow=new THREE.PointLight(0x244b70,.65,18); glow.position.set(0,2.4,1); scene.add(glow);
-    const floor=new THREE.Mesh(new THREE.PlaneGeometry(26,26),new THREE.MeshStandardMaterial({color:0x151820,roughness:1}));
-    floor.rotation.x=-Math.PI/2; scene.add(floor);
-    const ceiling=new THREE.Mesh(new THREE.PlaneGeometry(26,26),new THREE.MeshStandardMaterial({color:0x090b10,side:THREE.DoubleSide}));
-    ceiling.rotation.x=Math.PI/2; ceiling.position.y=3.2; scene.add(ceiling);
-    addWall(0,-12.5,26,1); addWall(0,12.5,26,1); addWall(-12.5,0,1,26); addWall(12.5,0,1,26);
-    /* ممرات مفتوحة حتى يستطيع اللاعب الوصول إلى المفاتيح وباب الخروج */
-    exitDoor=new THREE.Mesh(new THREE.BoxGeometry(2.2,2.8,.25),new THREE.MeshStandardMaterial({color:0x35251e}));
-    exitDoor.position.set(0,1.4,-11.85); scene.add(exitDoor);
-    const lamp=new THREE.PointLight(0x9b4b35,.9,6); lamp.position.set(0,2.7,-10); scene.add(lamp);
-    const beam=new THREE.SpotLight(0xc8e5ff,2.8,18,Math.PI/5,.45,1.4); camera.add(beam); beam.target.position.set(0,0,-1); camera.add(beam.target); scene.add(camera);
-    [[-9,1,7],[8,1,-1],[-3,1,-10]].forEach(([x,y,z])=>{
-      const g=new THREE.Group();
-      const mat=new THREE.MeshStandardMaterial({color:0xffd45c,emissive:0x9b6812,emissiveIntensity:1.3});
-      const ring=new THREE.Mesh(new THREE.TorusGeometry(.22,.065,8,18),mat); ring.rotation.y=Math.PI/2; g.add(ring);
-      const stem=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.5,8),mat); stem.rotation.z=Math.PI/2; stem.position.x=.28; g.add(stem);
-      g.position.set(x,y,z); scene.add(g); keys3D.push(g);
-    });
-    monster=new THREE.Group();
-    const monsterMat=new THREE.MeshStandardMaterial({color:0x11131b,roughness:1});
-    const body=new THREE.Mesh(new THREE.CylinderGeometry(.38,.5,1.25,10),monsterMat); body.position.y=1.05; monster.add(body);
-    const lower=new THREE.Mesh(new THREE.SphereGeometry(.39,10,8),monsterMat); lower.position.y=.48; monster.add(lower);
-    const head=new THREE.Mesh(new THREE.SphereGeometry(.42,12,10),new THREE.MeshStandardMaterial({color:0x20232c})); head.position.y=1.85; monster.add(head);
-    [-.15,.15].forEach(x=>{const eye=new THREE.Mesh(new THREE.SphereGeometry(.065,8,8),new THREE.MeshBasicMaterial({color:0xff334c})); eye.position.set(x,1.9,-.35); monster.add(eye);});
-    monster.position.set(1,0,-5); scene.add(monster);
-    renderer.domElement.addEventListener("click",()=>{if(!stopped&&!won&&!lost&&renderer.domElement.requestPointerLock) renderer.domElement.requestPointerLock();});
-    resizeHandler=resize; window.addEventListener("resize",resizeHandler);
-    document.addEventListener("pointerlockchange",pointerChange);
-    document.addEventListener("mousemove",mouseMove);
-    document.addEventListener("keydown",keyDown); document.addEventListener("keyup",keyUp);
-    animate();
-  }
-  function pointerChange(){pointerLocked=!!renderer&&document.pointerLockElement===renderer.domElement;}
-  function mouseMove(e){if(!pointerLocked||stopped)return; yaw-=e.movementX*.0022; pitch=Math.max(-.65,Math.min(.65,pitch-e.movementY*.0018));}
-  function keyDown(e){const k=e.key.toLowerCase(); if(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"].includes(k))e.preventDefault(); pressed[k]=true;}
-  function keyUp(e){pressed[e.key.toLowerCase()]=false;}
-  function collides(x,z){const r=.38;if(Math.abs(x)>11.4||Math.abs(z)>11.4)return true;return walls.some(w=>x+r>w.minX&&x-r<w.maxX&&z+r>w.minZ&&z-r<w.maxZ);}
-  function animate(){
-    if(stopped||!renderer)return; raf=requestAnimationFrame(animate);
-    const f=(pressed.w||pressed.arrowup||touchMove.forward?1:0)-(pressed.s||pressed.arrowdown||touchMove.back?1:0);
-    const s=(pressed.d||pressed.arrowright||touchMove.right?1:0)-(pressed.a||pressed.arrowleft||touchMove.left?1:0);
-    const dx=(Math.sin(yaw)*f+Math.cos(yaw)*s)*.105, dz=(-Math.cos(yaw)*f+Math.sin(yaw)*s)*.105;
-    if(!collides(camera.position.x+dx,camera.position.z))camera.position.x+=dx;
-    if(!collides(camera.position.x,camera.position.z+dz))camera.position.z+=dz;
-    camera.rotation.order="YXZ"; camera.rotation.y=yaw; camera.rotation.x=pitch;
-    keys3D.forEach((k,i)=>{if(!k.visible)return;k.rotation.y+=.035;k.position.y=1+Math.sin(Date.now()*.003+i)*.12;if(camera.position.distanceTo(k.position)<1.15){k.visible=false;found++;keyLabel.textContent="المفاتيح: "+found+" / 3";message.textContent=found===3?"جمعت كل المفاتيح! اتجه إلى باب الخروج.":"وجدت مفتاحًا! أكمل البحث...";if(found===3)exitDoor.material=new THREE.MeshStandardMaterial({color:0x147b5b,emissive:0x06442e});}});
-    const v=new THREE.Vector3(camera.position.x-monster.position.x,0,camera.position.z-monster.position.z), distance=v.length();
-    if(distance>.001){v.normalize();monster.position.addScaledVector(v,.018);monster.rotation.y=Math.atan2(v.x,v.z);}
-    if(distance<1.25)endGame("أمسك بك الظل! اضغط إعادة اللعبة وحاول مرة أخرى.",false);
-    if(found===3&&camera.position.distanceTo(exitDoor.position)<2.2)endGame("نجحت في الهروب من البيت المظلم! 🎉",true);
-    renderer.render(scene,camera);
-  }
-  function restart(){
-    stopped=true; cancelAnimationFrame(raf);
-    if(renderer){renderer.dispose();renderer.domElement.remove();}
-    stopped=false; raf=0; found=0; won=false; lost=false; yaw=0; pitch=0;
-    Object.keys(pressed).forEach(k=>delete pressed[k]); keys3D.length=0; walls.length=0;
-    keyLabel.textContent="المفاتيح: 0 / 3"; message.textContent="اجمع المفاتيح الثلاثة وافتح باب الخروج. تحرك بـ W A S D."; message.classList.remove("horror-result");
-    loadThree().then(build).catch(err=>{stage.textContent=err.message;});
-  }
-  area.querySelectorAll("[data-move]").forEach(b=>{
-    const dir=b.dataset.move, down=e=>{e.preventDefault();touchMove[dir]=true;}, up=e=>{e.preventDefault();touchMove[dir]=false;};
-    b.addEventListener("pointerdown",down); ["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,up));
-  });
-  $("horrorRestart").addEventListener("click",restart);
-  loadThree().then(build).catch(err=>{stage.textContent=err.message;});
-  cleanupGame=()=>{
-    stopped=true; cancelAnimationFrame(raf);
-    if(renderer){renderer.dispose();renderer.domElement.remove();}
-    if(document.pointerLockElement)document.exitPointerLock();
-    document.removeEventListener("pointerlockchange",pointerChange);
-    document.removeEventListener("mousemove",mouseMove);
-    document.removeEventListener("keydown",keyDown); document.removeEventListener("keyup",keyUp);
-    if(resizeHandler)window.removeEventListener("resize",resizeHandler);
-  };
-}
-
-/* تشغيل الموقع */
-
-createCategories();
-renderGames();
-
-/* ترحيب الموقع وموسيقى خلفية أصلية مولّدة برمجيًا */
-let jindoAudioContext = null;
-let jindoMusicTimer = null;
-let jindoMusicStep = 0;
-function toggleJindoMusic() {
-  const control = document.getElementById("musicToggle");
-  if (!control) return;
-  if (jindoMusicTimer) {
-    clearInterval(jindoMusicTimer);
-    jindoMusicTimer = null;
-    control.textContent = "♫ تشغيل الموسيقى";
-    control.classList.remove("playing");
+function loadThreeJS(callback) {
+  if (window.THREE) {
+    callback();
     return;
   }
-  const AudioCtx = window.AudioContext || window.webkitAudioContext;
-  if (!AudioCtx) { control.textContent = "الصوت غير مدعوم"; return; }
-  jindoAudioContext = jindoAudioContext || new AudioCtx();
-  jindoAudioContext.resume();
-  const melody = [392,494,587,494,440,523,659,523,392,494,587,784,659,587,494,440];
-  function playNote() {
-    if (!jindoAudioContext) return;
-    const now = jindoAudioContext.currentTime;
-    const osc = jindoAudioContext.createOscillator();
-    const gain = jindoAudioContext.createGain();
-    osc.type = "sine";
-    osc.frequency.value = melody[jindoMusicStep % melody.length];
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(0.045, now + 0.035);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
-    osc.connect(gain); gain.connect(jindoAudioContext.destination);
-    osc.start(now); osc.stop(now + 0.44);
-    jindoMusicStep++;
+
+  const existing = document.querySelector(
+    'script[data-three-library="true"]'
+  );
+
+  if (existing) {
+    existing.addEventListener("load", callback, { once: true });
+    return;
   }
-  playNote();
-  jindoMusicTimer = setInterval(playNote, 430);
-  control.textContent = "♫ إيقاف الموسيقى";
-  control.classList.add("playing");
+
+  const script = document.createElement("script");
+  script.src =
+    "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
+  script.dataset.threeLibrary = "true";
+
+  script.onload = callback;
+  script.onerror = () => {
+    gameArea.innerHTML =
+      "<p>تعذر تحميل مكتبة 3D. تأكد من اتصال الإنترنت ثم حاول مرة أخرى.</p>";
+  };
+
+  document.head.appendChild(script);
 }
-document.addEventListener("DOMContentLoaded", () => {
-  const welcome = document.getElementById("welcomeScreen");
-  const enter = document.getElementById("enterSite");
-  const music = document.getElementById("musicToggle");
-  if (enter && welcome) enter.addEventListener("click", () => welcome.classList.add("hidden"));
-  if (music) music.addEventListener("click", toggleJindoMusic);
-});
+
+function startHorror3D() {
+  gameArea.innerHTML = `
+    <h3>🏚️ The Dark House</h3>
+    <p>اجمع المفاتيح الثلاثة وابحث عن باب الخروج.</p>
+    <p>التحكم: W A S D للحركة و الأسهم للنظر.</p>
+    <p>المفاتيح: <b id="keysFound">0 / 3</b></p>
+    <button id="start3D">ابدأ المغامرة</button>
+    <div id="horrorScene" style="width:100%;height:430px;background:#020609;margin-top:12px;border-radius:10px;overflow:hidden"></div>
+    <p class="game-message" id="horrorMessage">البيت مظلم... ابحث عن المفاتيح!</p>
+  `;
+
+  const startButton = document.getElementById("start3D");
+
+  startButton.addEventListener("click", () => {
+    startButton.disabled = true;
+    loadThreeJS(createHorrorWorld);
+  });
+}
+
+function createHorrorWorld() {
+  if (currentGame !== "horror3d" || !window.THREE) return;
+
+  const container = document.getElementById("horrorScene");
+  const THREE = window.THREE;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x020509);
+  scene.fog = new THREE.Fog(0x020509, 5, 23);
+
+  const camera = new THREE.PerspectiveCamera(
+    75,
+    container.clientWidth / container.clientHeight,
+    0.1,
+    100
+  );
+
+  camera.position.set(0, 1.6, 7);
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setSize(container.clientWidth, container.clientHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+  container.appendChild(renderer.domElement);
+
+  scene.add(new THREE.AmbientLight(0x25303c, 0.55));
+
+  const flashlight = new THREE.SpotLight(
+    0xffe7b0, 3, 16, Math.PI / 5, 0.4, 1
+  );
+
+  flashlight.position.copy(camera.position);
+  scene.add(flashlight);
+  scene.add(flashlight.target);
+
+  const floor = new THREE.Mesh(
+    new THREE.PlaneGeometry(20, 30),
+    new THREE.MeshStandardMaterial({ color: 0x20242b, roughness: 1 })
+  );
+
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.z = -5;
+  scene.add(floor);
+
+  const wallMaterial = new THREE.MeshStandardMaterial({
+    color: 0x273039,
+    roughness: 1
+  });
+
+  function wall(x, y, z, sx, sy, sz) {
+    const mesh = new THREE.Mesh(
+      new THREE.BoxGeometry(sx, sy, sz),
+      wallMaterial
+    );
+
+    mesh.position.set(x, y, z);
+    scene.add(mesh);
+  }
+
+  wall(-5, 2, -5, 0.5, 4, 30);
+  wall(5, 2, -5, 0.5, 4, 30);
+  wall(0, 4, -5, 10, 0.3, 30);
+  wall(0, 2, -20, 10, 4, 0.5);
+
+  for (let z = -2; z > -19; z -= 5) {
+    wall(-2.5, 1.5, z, 0.4, 3, 1.5);
+    wall(2.5, 1.5, z - 2, 0.4, 3, 1.5);
+  }
+
+  const keys = [];
+  const keyPositions = [
+    [-3.5, 0.8, -4],
+    [3.5, 0.8, -10],
+    [-3.5, 0.8, -16]
+  ];
+
+  keyPositions.forEach(position => {
+    const key = new THREE.Mesh(
+      new THREE.TorusGeometry(0.25, 0.07, 8, 16),
+      new THREE.MeshStandardMaterial({
+        color: 0xffd447,
+        emissive: 0x8a4b00
+      })
+    );
+
+    key.position.set(...position);
+    scene.add(key);
+    keys.push(key);
+  });
+
+  const exit = new THREE.Mesh(
+    new THREE.BoxGeometry(1.5, 2.5, 0.2),
+    new THREE.MeshStandardMaterial({
+      color: 0x00aa77,
+      emissive: 0x004422
+    })
+  );
+
+  exit.position.set(0, 1.25, -19);
+  scene.add(exit);
+
+  // ظل غامض بعيد عن اللاعب
+  const ghost = new THREE.Mesh(
+    new THREE.SphereGeometry(0.65, 16, 16),
+    new THREE.MeshStandardMaterial({
+      color: 0x141d31,
+      emissive: 0x10152c
+    })
+  );
+
+  ghost.position.set(0, 1.3, -15);
+  scene.add(ghost);
+
+  const eyes = new THREE.Mesh(
+    new THREE.SphereGeometry(0.12, 8, 8),
+    new THREE.MeshBasicMaterial({ color: 0x88ccff })
+  );
+
+  const eye2 = eyes.clone();
+  ghost.add(eyes);
+  ghost.add(eye2);
+  eyes.position.set(-0.22, 0.15, 0.55);
+  eye2.position.set(0.22, 0.15, 0.55);
+
+  const keysPressed = {};
+  let collected = 0;
+  let yaw = 0;
+  let pitch = 0;
+  let ended = false;
+
+  function onKeyDown(event) {
+    keysPressed[event.key.toLowerCase()] = true;
+  }
+
+  function onKeyUp(event) {
+    keysPressed[event.key.toLowerCase()] = false;
+  }
+
+  document.addEventListener("keydown", onKeyDown);
+  document.addEventListener("keyup", onKeyUp);
+
+  gameTimers.push({
+    type: "cleanup",
+    stop: () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("keyup", onKeyUp);
+      renderer.dispose();
+    }
+  });
+
+  const clock = new THREE.Clock();
+
+  function animate() {
+    if (currentGame !== "horror3d" || ended) return;
+
+    const delta = Math.min(clock.getDelta(), 0.05);
+
+    const direction = new THREE.Vector3(
+      -Math.sin(yaw), 0, -Math.cos(yaw)
+    );
+
+    const right = new THREE.Vector3(
+      Math.cos(yaw), 0, -Math.sin(yaw)
+    );
+
+    if (keysPressed.w) camera.position.addScaledVector(direction, 3 * delta);
+    if (keysPressed.s) camera.position.addScaledVector(direction, -3 * delta);
+    if (keysPressed.a) camera.position.addScaledVector(right, -3 * delta);
+    if (keysPressed.d) camera.position.addScaledVector(right, 3 * delta);
+
+    camera.position.x = THREE.MathUtils.clamp(camera.position.x, -4.3, 4.3);
+    camera.position.z = THREE.MathUtils.clamp(camera.position.z, -18.5, 8);
+
+    if (keysPressed.arrowleft) yaw += 1.8 * delta;
+    if (keysPressed.arrowright) yaw -= 1.8 * delta;
+    if (keysPressed.arrowup) pitch = Math.min(0.7, pitch + delta);
+    if (keysPressed.arrowdown) pitch = Math.max(-0.7, pitch - delta);
+
+    camera.rotation.order = "YXZ";
+    camera.rotation.set(pitch, yaw, 0);
+
+    flashlight.position.copy(camera.position);
+    flashlight.target.position.copy(direction).add(camera.position);
+
+    keys.forEach((key, index) => {
+      key.rotation.y += delta * 2;
+
+      if (camera.position.distanceTo(key.position) < 1.2) {
+        scene.remove(key);
+        keys[index] = null;
+        collected++;
+
+        document.getElementById("keysFound").textContent =
+          collected + " / 3";
+      }
+    });
+
+    // تحرك الظل ببطء داخل البيت
+    ghost.position.x +=
+      (camera.position.x - ghost.position.x) * delta * 0.12;
+
+    ghost.position.z +=
+      (camera.position.z - 2 - ghost.position.z) * delta * 0.06;
+
+    if (
+      collected === 3 &&
+      camera.position.distanceTo(exit.position) < 2
+    ) {
+      ended = true;
+      document.getElementById("horrorMessage").textContent =
+        "🎉 مبروك! وجدت المفاتيح وخرجت من البيت!";
+    }
+
+    renderer.render(scene, camera);
+
+    if (!ended) addFrame(requestAnimationFrame(animate));
+  }
+
+  animate();
+}
+
+// ==========================================
+// نهاية JiNDO GAMES
+// ==========================================
+
+console.log("JiNDO GAMES is ready!");
