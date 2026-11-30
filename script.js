@@ -17,7 +17,8 @@ const games = [
   { id: "parkour", name: "مغامرة الباركور", icon: "🏃", category: "منصات", description: "اقفز فوق العقبات واجمع النجوم." },
   { id: "laser", name: "مسدسات الليزر", icon: "🔫", category: "أكشن", description: "صوّب على الأهداف الكرتونية." },
   { id: "mole", name: "اضرب الخلد", icon: "🐹", category: "تحديات", description: "اضغط على الخلد قبل اختفائه." },
-  { id: "stars", name: "صائد النجوم", icon: "⭐", category: "مغامرات", description: "اجمع النجوم وتجنب العقبات." }
+  { id: "stars", name: "صائد النجوم", icon: "⭐", category: "مغامرات", description: "اجمع النجوم وتجنب العقبات." },
+  { id: "horror3d", name: "The Dark House", icon: "🏚️", category: "رعب", description: "استكشف البيت المظلم واجمع المفاتيح قبل أن يمسك بك الظل." }
 ];
 
 const $ = id => document.getElementById(id);
@@ -1110,6 +1111,124 @@ function startStars() {
     clearInterval(timer);
     document.removeEventListener("keydown", down);
     document.removeEventListener("keyup", up);
+  };
+}
+
+
+/* 12 - The Dark House: لعبة رعب ثلاثية الأبعاد */
+function startHorror3D() {
+  const area = $("gameArea");
+  area.innerHTML = '<div class="horror-hud"><strong>THE DARK HOUSE</strong><span id="horrorKeys">المفاتيح: 0 / 3</span><p id="horrorMessage">اجمع المفاتيح الثلاثة وافتح باب الخروج. تحرك بـ W A S D.</p></div><div class="horror-stage" id="horrorStage"><p class="horror-loading">جاري تجهيز البيت المظلم...</p></div><div class="horror-controls"><button class="game-btn" data-move="forward">▲</button><div><button class="game-btn" data-move="left">◀</button><button class="game-btn" data-move="back">▼</button><button class="game-btn" data-move="right">▶</button></div><button class="game-btn" id="horrorRestart">إعادة اللعبة</button></div><p class="instructions">على الكمبيوتر: اضغط داخل المشهد لتفعيل الماوس، ثم استخدم WASD للنظر والحركة. على الهاتف استخدم الأزرار.</p>';
+  const stage = $("horrorStage"), message = $("horrorMessage"), keyLabel = $("horrorKeys");
+  let stopped=false, raf=0, renderer=null, scene=null, camera=null, monster=null, exitDoor=null;
+  let yaw=0, pitch=0, pointerLocked=false, found=0, won=false, lost=false;
+  const pressed={}, touchMove={}, walls=[], keys3D=[];
+  let resizeHandler=null;
+  function loadThree() {
+    if (window.THREE) return Promise.resolve();
+    if (window.__jindoThreeLoading) return window.__jindoThreeLoading;
+    window.__jindoThreeLoading = new Promise((resolve,reject)=>{
+      const s=document.createElement("script");
+      s.src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
+      s.onload=resolve; s.onerror=()=>reject(new Error("تعذر تحميل مكتبة 3D. تأكد من اتصال الإنترنت."));
+      document.head.appendChild(s);
+    });
+    return window.__jindoThreeLoading;
+  }
+  function addWall(x,z,w,d) {
+    const m=new THREE.Mesh(new THREE.BoxGeometry(w,3.2,d),new THREE.MeshStandardMaterial({color:0x252832,roughness:1}));
+    m.position.set(x,1.6,z); scene.add(m);
+    walls.push({minX:x-w/2,maxX:x+w/2,minZ:z-d/2,maxZ:z+d/2});
+  }
+  function resize() {
+    if (!renderer || !camera) return;
+    const w=Math.max(300,stage.clientWidth), h=Math.max(230,Math.min(520,Math.round(w*.62)));
+    renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix();
+  }
+  function endGame(text,success) {
+    if (won||lost||stopped) return;
+    won=success; lost=!success; message.textContent=text; message.classList.add("horror-result");
+  }
+  function build() {
+    scene=new THREE.Scene(); scene.background=new THREE.Color(0x03050a); scene.fog=new THREE.FogExp2(0x05070c,.052);
+    camera=new THREE.PerspectiveCamera(72,1,.1,80); camera.position.set(0,1.65,9);
+    renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"low-power"});
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5)); renderer.shadowMap.enabled=false;
+    renderer.outputEncoding=THREE.sRGBEncoding; renderer.domElement.className="horror-canvas";
+    stage.innerHTML=""; stage.appendChild(renderer.domElement); resize();
+    scene.add(new THREE.HemisphereLight(0x68748a,0x101018,.32));
+    const glow=new THREE.PointLight(0x244b70,.65,18); glow.position.set(0,2.4,1); scene.add(glow);
+    const floor=new THREE.Mesh(new THREE.PlaneGeometry(26,26),new THREE.MeshStandardMaterial({color:0x151820,roughness:1}));
+    floor.rotation.x=-Math.PI/2; scene.add(floor);
+    const ceiling=new THREE.Mesh(new THREE.PlaneGeometry(26,26),new THREE.MeshStandardMaterial({color:0x090b10,side:THREE.DoubleSide}));
+    ceiling.rotation.x=Math.PI/2; ceiling.position.y=3.2; scene.add(ceiling);
+    addWall(0,-12.5,26,1); addWall(0,12.5,26,1); addWall(-12.5,0,1,26); addWall(12.5,0,1,26);
+    addWall(-6,5,1,8); addWall(3,4,1,9); addWall(-2,-2,8,1); addWall(7,-5,1,8); addWall(-6,-7,1,7); addWall(0,-9,8,1);
+    exitDoor=new THREE.Mesh(new THREE.BoxGeometry(2.2,2.8,.25),new THREE.MeshStandardMaterial({color:0x35251e}));
+    exitDoor.position.set(0,1.4,-11.85); scene.add(exitDoor);
+    const lamp=new THREE.PointLight(0x9b4b35,.9,6); lamp.position.set(0,2.7,-10); scene.add(lamp);
+    const beam=new THREE.SpotLight(0xc8e5ff,2.8,18,Math.PI/5,.45,1.4); camera.add(beam); beam.target.position.set(0,0,-1); camera.add(beam.target); scene.add(camera);
+    [[-9,1,7],[8,1,-1],[-3,1,-10]].forEach(([x,y,z])=>{
+      const g=new THREE.Group();
+      const mat=new THREE.MeshStandardMaterial({color:0xffd45c,emissive:0x9b6812,emissiveIntensity:1.3});
+      const ring=new THREE.Mesh(new THREE.TorusGeometry(.22,.065,8,18),mat); ring.rotation.y=Math.PI/2; g.add(ring);
+      const stem=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.5,8),mat); stem.rotation.z=Math.PI/2; stem.position.x=.28; g.add(stem);
+      g.position.set(x,y,z); scene.add(g); keys3D.push(g);
+    });
+    monster=new THREE.Group();
+    const body=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.9,4,8),new THREE.MeshStandardMaterial({color:0x11131b})); body.position.y=1; monster.add(body);
+    const head=new THREE.Mesh(new THREE.SphereGeometry(.42,12,10),new THREE.MeshStandardMaterial({color:0x20232c})); head.position.y=1.85; monster.add(head);
+    [-.15,.15].forEach(x=>{const eye=new THREE.Mesh(new THREE.SphereGeometry(.065,8,8),new THREE.MeshBasicMaterial({color:0xff334c})); eye.position.set(x,1.9,-.35); monster.add(eye);});
+    monster.position.set(1,0,-5); scene.add(monster);
+    renderer.domElement.addEventListener("click",()=>{if(!stopped&&!won&&!lost&&renderer.domElement.requestPointerLock) renderer.domElement.requestPointerLock();});
+    resizeHandler=resize; window.addEventListener("resize",resizeHandler);
+    document.addEventListener("pointerlockchange",pointerChange);
+    document.addEventListener("mousemove",mouseMove);
+    document.addEventListener("keydown",keyDown); document.addEventListener("keyup",keyUp);
+    animate();
+  }
+  function pointerChange(){pointerLocked=!!renderer&&document.pointerLockElement===renderer.domElement;}
+  function mouseMove(e){if(!pointerLocked||stopped)return; yaw-=e.movementX*.0022; pitch=Math.max(-.65,Math.min(.65,pitch-e.movementY*.0018));}
+  function keyDown(e){const k=e.key.toLowerCase(); if(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"].includes(k))e.preventDefault(); pressed[k]=true;}
+  function keyUp(e){pressed[e.key.toLowerCase()]=false;}
+  function collides(x,z){const r=.38;if(Math.abs(x)>11.4||Math.abs(z)>11.4)return true;return walls.some(w=>x+r>w.minX&&x-r<w.maxX&&z+r>w.minZ&&z-r<w.maxZ);}
+  function animate(){
+    if(stopped||!renderer)return; raf=requestAnimationFrame(animate);
+    const f=(pressed.w||pressed.arrowup||touchMove.forward?1:0)-(pressed.s||pressed.arrowdown||touchMove.back?1:0);
+    const s=(pressed.d||pressed.arrowright||touchMove.right?1:0)-(pressed.a||pressed.arrowleft||touchMove.left?1:0);
+    const dx=(Math.sin(yaw)*f+Math.cos(yaw)*s)*.105, dz=(-Math.cos(yaw)*f+Math.sin(yaw)*s)*.105;
+    if(!collides(camera.position.x+dx,camera.position.z))camera.position.x+=dx;
+    if(!collides(camera.position.x,camera.position.z+dz))camera.position.z+=dz;
+    camera.rotation.order="YXZ"; camera.rotation.y=yaw; camera.rotation.x=pitch;
+    keys3D.forEach((k,i)=>{if(!k.visible)return;k.rotation.y+=.035;k.position.y=1+Math.sin(Date.now()*.003+i)*.12;if(camera.position.distanceTo(k.position)<1.15){k.visible=false;found++;keyLabel.textContent="المفاتيح: "+found+" / 3";message.textContent=found===3?"جمعت كل المفاتيح! اتجه إلى باب الخروج.":"وجدت مفتاحًا! أكمل البحث...";if(found===3)exitDoor.material=new THREE.MeshStandardMaterial({color:0x147b5b,emissive:0x06442e});}});
+    const v=new THREE.Vector3(camera.position.x-monster.position.x,0,camera.position.z-monster.position.z), distance=v.length();
+    if(distance>.001){v.normalize();monster.position.addScaledVector(v,.018);monster.rotation.y=Math.atan2(v.x,v.z);}
+    if(distance<1.25)endGame("أمسك بك الظل! اضغط إعادة اللعبة وحاول مرة أخرى.",false);
+    if(found===3&&camera.position.distanceTo(exitDoor.position)<2.2)endGame("نجحت في الهروب من البيت المظلم! 🎉",true);
+    renderer.render(scene,camera);
+  }
+  function restart(){
+    stopped=true; cancelAnimationFrame(raf);
+    if(renderer){renderer.dispose();renderer.domElement.remove();}
+    stopped=false; raf=0; found=0; won=false; lost=false; yaw=0; pitch=0;
+    Object.keys(pressed).forEach(k=>delete pressed[k]); keys3D.length=0; walls.length=0;
+    keyLabel.textContent="المفاتيح: 0 / 3"; message.textContent="اجمع المفاتيح الثلاثة وافتح باب الخروج. تحرك بـ W A S D."; message.classList.remove("horror-result");
+    loadThree().then(build).catch(err=>{stage.textContent=err.message;});
+  }
+  area.querySelectorAll("[data-move]").forEach(b=>{
+    const dir=b.dataset.move, down=e=>{e.preventDefault();touchMove[dir]=true;}, up=e=>{e.preventDefault();touchMove[dir]=false;};
+    b.addEventListener("pointerdown",down); ["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,up));
+  });
+  $("horrorRestart").addEventListener("click",restart);
+  loadThree().then(build).catch(err=>{stage.textContent=err.message;});
+  cleanupGame=()=>{
+    stopped=true; cancelAnimationFrame(raf);
+    if(renderer){renderer.dispose();renderer.domElement.remove();}
+    if(document.pointerLockElement)document.exitPointerLock();
+    document.removeEventListener("pointerlockchange",pointerChange);
+    document.removeEventListener("mousemove",mouseMove);
+    document.removeEventListener("keydown",keyDown); document.removeEventListener("keyup",keyUp);
+    if(resizeHandler)window.removeEventListener("resize",resizeHandler);
   };
 }
 
