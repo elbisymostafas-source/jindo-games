@@ -9,9 +9,13 @@
 </head>
 <body>
 
+  <div id="welcomeScreen" class="welcome-screen">
+    <div class="welcome-card"><div class="welcome-mark">🎮</div><p>مرحبًا بك في</p><h1>JiNDO GAMES</h1><p class="welcome-en">WELCOME TO JiNDO GAMES</p><button id="enterSite" class="main-btn">دخول الموقع · ENTER</button></div>
+  </div>
+
   <header class="header">
     <a href="#" class="logo">JiNDO <span>GAMES</span></a>
-    <a href="#games" class="header-link">الألعاب</a>
+    <div class="header-actions"><button id="musicToggle" class="music-toggle" type="button">♫ تشغيل الموسيقى</button><a href="#games" class="header-link">الألعاب</a></div>
   </header>
 
   <section class="hero">
@@ -24,17 +28,10 @@
   </section>
 
   <main id="games" class="library">
-    <h2>🎮 مكتبة الألعاب</h2>
-    <input id="search" type="search" placeholder="ابحث عن لعبة...">
-
-    <div id="categories" class="categories"></div>
-
-    <div class="games-heading">
-      <h3 id="sectionTitle">كل الألعاب</h3>
-      <span id="gameCount"></span>
+    <div class="library-layout">
+      <aside class="categories-sidebar"><h3>التصنيفات</h3><div id="categories" class="categories"></div></aside>
+      <section class="game-content"><h2>🎮 مكتبة الألعاب</h2><input id="search" type="search" placeholder="ابحث عن لعبة..."><div class="games-heading"><h3 id="sectionTitle">كل الألعاب</h3><span id="gameCount"></span></div><div id="gamesGrid" class="games-grid"></div></section>
     </div>
-
-    <div id="gamesGrid" class="games-grid"></div>
   </main>
 
   <div id="gameModal" class="modal">
