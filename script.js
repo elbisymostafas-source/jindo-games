@@ -1176,7 +1176,9 @@ function startHorror3D() {
       g.position.set(x,y,z); scene.add(g); keys3D.push(g);
     });
     monster=new THREE.Group();
-    const body=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.9,4,8),new THREE.MeshStandardMaterial({color:0x11131b})); body.position.y=1; monster.add(body);
+    const monsterMat=new THREE.MeshStandardMaterial({color:0x11131b,roughness:1});
+    const body=new THREE.Mesh(new THREE.CylinderGeometry(.38,.5,1.25,10),monsterMat); body.position.y=1.05; monster.add(body);
+    const lower=new THREE.Mesh(new THREE.SphereGeometry(.39,10,8),monsterMat); lower.position.y=.48; monster.add(lower);
     const head=new THREE.Mesh(new THREE.SphereGeometry(.42,12,10),new THREE.MeshStandardMaterial({color:0x20232c})); head.position.y=1.85; monster.add(head);
     [-.15,.15].forEach(x=>{const eye=new THREE.Mesh(new THREE.SphereGeometry(.065,8,8),new THREE.MeshBasicMaterial({color:0xff334c})); eye.position.set(x,1.9,-.35); monster.add(eye);});
     monster.position.set(1,0,-5); scene.add(monster);
