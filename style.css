@@ -493,3 +493,20 @@ footer{margin-top:20px}
  .music-toggle{font-size:11px;padding:8px}
  .welcome-card{margin:18px}
 }
+
+
+/* JiNDO PLUS membership card */
+.plus-section{padding:50px 18px 65px;background:radial-gradient(ellipse at 50% 0,#104a52 0,#07131a 72%);display:flex;justify-content:center}
+.plus-card{width:min(100%,560px);padding:28px;border:1px solid #b88b37;border-radius:20px;background:linear-gradient(145deg,#102c36,#091922);box-shadow:0 18px 55px #0008;text-align:center;position:relative;overflow:hidden}
+.plus-card:before{content:"";position:absolute;inset:-60% auto auto -25%;width:180px;height:180px;border-radius:50%;background:#d7a73b22;filter:blur(20px);pointer-events:none}
+.plus-icon{font-size:44px;filter:drop-shadow(0 0 14px #e7bd5b88);animation:plusFloat 2.8s ease-in-out infinite}
+@keyframes plusFloat{50%{transform:translateY(-6px) rotate(4deg)}}
+.plus-kicker{color:#e7bd5b;font-size:11px;letter-spacing:4px;font-weight:800;margin:8px 0}
+.plus-card h2{font-size:27px;color:#f6e6bc;margin:6px 0}
+.plus-price{font-size:42px;font-weight:900;color:#19e6a1;margin:12px 0}
+.plus-price small{font-size:14px;color:#c4d2dc;font-weight:600}
+.plus-desc,.plus-note{color:#c5d6dc;line-height:1.8}
+.plus-card ul{display:inline-block;text-align:right;margin:15px auto 20px;padding-right:22px;color:#e0edf0;line-height:2}
+.plus-request{display:block;text-decoration:none;background:linear-gradient(100deg,#b9892e,#e4bd63);color:#18202a;font-weight:900;border-radius:11px;padding:13px 18px;transition:transform .18s ease,filter .18s ease}
+.plus-request:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.plus-note{font-size:11px;margin-top:13px;color:#8fa9b0}
