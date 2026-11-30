@@ -428,3 +428,68 @@ body{background:radial-gradient(circle at 50% -10%,#123b48 0,#07131a 48%)}
 .horror-controls .game-btn{min-width:54px}
 .horror-result{color:#ffd45c!important;font-weight:bold}
 @media(max-width:600px){.games-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.game-cover{height:115px}.game-info{padding:12px}.game-info h3{font-size:16px}.game-info p{font-size:12px}.horror-stage{min-height:220px}}
+
+
+/* JiNDO redesign: compact cards, left sidebar, welcome and arcade-style modal */
+.header-actions{display:flex;align-items:center;gap:18px}
+.music-toggle{background:#102f3a;color:#d8fff1;border:1px solid #247d70;border-radius:9px;padding:9px 13px;cursor:pointer;font-weight:700}
+.music-toggle.playing{background:#087b70;border-color:#19e6a1}
+.welcome-screen{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#145f62,#07131a 70%);transition:opacity .55s ease,visibility .55s ease}
+.welcome-screen.hidden{opacity:0;visibility:hidden;pointer-events:none}
+.welcome-card{text-align:center;padding:35px 28px;border:1px solid #2a8d7a;border-radius:22px;background:#071b24dd;box-shadow:0 20px 80px #0009;animation:welcomeFloat 3s ease-in-out infinite}
+.welcome-mark{font-size:52px;filter:drop-shadow(0 0 18px #19e6a1);animation:markBob 2s ease-in-out infinite}
+.welcome-card h1{font-size:clamp(30px,6vw,54px);color:#19e6a1;margin:10px 0}
+.welcome-card p{color:#d2e6e8;font-size:20px}
+.welcome-card .welcome-en{font-size:13px;letter-spacing:3px;color:#8cb8c0;margin:8px 0 24px}
+@keyframes welcomeFloat{50%{transform:translateY(-8px)}}
+@keyframes markBob{50%{transform:translateY(-7px) rotate(5deg)}}
+.hero{min-height:275px;padding:38px 18px;isolation:isolate}
+.hero:before,.hero:after{content:"";position:absolute;z-index:-1;border-radius:50%;filter:blur(2px);opacity:.22;animation:orbDrift 9s ease-in-out infinite alternate}
+.hero:before{width:180px;height:180px;background:#19e6a1;top:12%;left:12%}
+.hero:after{width:125px;height:125px;background:#168cff;bottom:8%;right:15%;animation-delay:-4s}
+@keyframes orbDrift{to{transform:translate(35px,-20px) scale(1.25)}}
+.hero h1{font-size:clamp(34px,6vw,60px)}
+.library{padding:35px 3%;max-width:1500px;margin:auto}
+.library-layout{display:grid;grid-template-columns:205px minmax(0,1fr);gap:24px;direction:ltr;align-items:start}
+.categories-sidebar{direction:rtl;position:sticky;top:90px;background:#0b202a;border:1px solid #1b4650;border-radius:14px;padding:16px;max-height:calc(100vh - 110px);overflow:auto}
+.categories-sidebar h3{color:#19e6a1;margin-bottom:13px}
+.categories{display:flex;flex-direction:column;gap:7px;margin:0}
+.category-btn{width:100%;text-align:right;border-radius:8px;padding:10px 12px;background:transparent;border-color:transparent}
+.category-btn.active{background:linear-gradient(100deg,#087b70,#07518c);border-color:#19e6a1}
+.game-content{direction:rtl;min-width:0}
+.game-content>h2{font-size:25px;margin-bottom:14px}
+#search{padding:12px;margin-bottom:17px}
+.games-grid{grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:13px}
+.game-card{border-radius:11px;transform-style:preserve-3d;perspective:700px}
+.game-card:hover{transform:translateY(-4px) rotateX(2deg);box-shadow:0 12px 24px #0005}
+.game-cover{height:86px;font-size:42px;position:relative;overflow:hidden;background:linear-gradient(130deg,#075b52,#07518c,#103c60);background-size:200% 200%;animation:coverFlow 7s ease infinite}
+.game-cover:after{content:"";position:absolute;inset:-60%;background:linear-gradient(110deg,transparent 40%,#ffffff20 50%,transparent 60%);transform:translateX(-70%);animation:shine 5s ease-in-out infinite}
+@keyframes coverFlow{50%{background-position:100% 100%}}
+@keyframes shine{50%,100%{transform:translateX(70%)}}
+.game-info{padding:11px}
+.game-info h3{font-size:14px;margin-bottom:6px}
+.game-info p{font-size:12px;min-height:30px;margin-bottom:10px}
+.game-info button{padding:9px;font-size:12px}
+.games-heading{margin:5px 0 14px}
+.modal{padding:18px}
+.game-window{width:min(94vw,960px);max-width:960px;max-height:92vh;border-radius:16px;background:#081a24;border:1px solid #267c72;box-shadow:0 25px 90px #000c}
+.game-header{position:sticky;top:0;z-index:3;background:#0b202a;padding:10px 16px}
+.game-header h2{font-size:18px}
+.game-area{padding:15px;min-height:220px;max-height:calc(92vh - 58px);overflow:auto}
+.game-canvas{width:min(100%,360px);max-width:360px;max-height:55vh;border:1px solid #278d80;box-shadow:0 12px 30px #0008;transform:perspective(900px) rotateX(1deg)}
+.xo-cell,.memory-card,.mole-hole,.rps-buttons button{box-shadow:0 5px 0 #034c49,0 8px 15px #0005;transition:transform .15s ease}
+.xo-cell:hover,.memory-card:hover,.mole-hole:hover,.rps-buttons button:hover{transform:translateY(-3px)}
+.horror-stage{min-height:220px}
+.horror-canvas{max-height:58vh;object-fit:contain}
+footer{margin-top:20px}
+@media(max-width:760px){
+ .library-layout{grid-template-columns:1fr;gap:15px}
+ .categories-sidebar{position:static;max-height:none}
+ .categories{display:flex;flex-direction:row;overflow-x:auto;padding-bottom:5px}
+ .category-btn{width:auto;white-space:nowrap}
+ .games-grid{grid-template-columns:repeat(auto-fill,minmax(135px,1fr))}
+ .header{padding:0 4%;height:64px}
+ .header-actions{gap:10px}
+ .music-toggle{font-size:11px;padding:8px}
+ .welcome-card{margin:18px}
+}
