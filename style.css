@@ -558,3 +558,23 @@ footer p {
     display: none;
   }
 }
+
+/* Mobile game controls */
+.header-actions{display:flex;align-items:center;gap:8px}
+.install-btn{border-color:#00b987}
+.mobile-controls{direction:ltr;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;width:min(100%,360px);margin:12px auto 4px;padding:10px;border:1px solid #24505b;border-radius:14px;background:#0a1b24;touch-action:none;user-select:none}
+.mobile-controls .control-group{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,44px);gap:5px;align-items:center;justify-items:center}
+.mobile-controls button{width:48px;height:44px;margin:0;padding:0;border-radius:10px;background:linear-gradient(135deg,#00e6a0,#00b7ff);color:#002019;font-size:18px;font-weight:900;touch-action:none;user-select:none}
+.mobile-controls button:active{transform:scale(.94);filter:brightness(1.15)}
+.mobile-controls .action-control{min-width:82px;width:auto;padding:0 12px}
+#horrorScene{min-height:260px}
+#horrorScene canvas{width:100%;height:100%;display:block;touch-action:none}
+.install-notice{position:fixed;z-index:120;inset:auto 12px 12px;width:min(520px,calc(100% - 24px));margin:auto;padding:15px;border:1px solid #00b987;border-radius:16px;background:#102630;box-shadow:0 12px 40px #0009;text-align:center}
+.install-notice p{color:#d7e9ee;margin:0 0 10px}
+.install-notice .notice-actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.install-notice button{border:0;border-radius:9px;padding:9px 14px;font-weight:800}
+.install-notice .notice-install{background:linear-gradient(100deg,var(--green),var(--blue));color:#001a16}
+.install-notice .notice-close{background:#24404a;color:white}
+.game-area{overscroll-behavior:contain}
+.game-area canvas{width:min(100%,430px);height:auto;touch-action:manipulation}
+@media(max-width:650px){.header-actions{width:100%;justify-content:center}.header{gap:10px}.modal{padding:7px}.game-window{width:100%;max-height:96vh;border-radius:12px}.game-area{padding:10px 7px;min-height:240px}.mobile-controls{position:sticky;bottom:0;z-index:3}}
