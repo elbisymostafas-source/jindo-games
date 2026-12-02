@@ -28,6 +28,7 @@ let selectedCategory = "الكل";
 let currentGame = null;
 let gameTimers = [];
 let gameFrames = [];
+let gameCleanups = [];
 let audioContext = null;
 let musicPlaying = false;
 let musicTimer = null;
@@ -207,13 +208,66 @@ document.getElementById("musicToggle").addEventListener("click", () => {
 // ==========================================
 
 function clearGameTasks() {
-  gameTimers.forEach(timer => clearInterval(timer));
+  gameTimers.forEach(timer => { clearInterval(timer); clearTimeout(timer); });
   gameTimers = [];
-
   gameFrames.forEach(frame => cancelAnimationFrame(frame));
   gameFrames = [];
-
+  gameCleanups.forEach(cleanup => { try { cleanup(); } catch (error) { console.warn("Game cleanup:", error); } });
+  gameCleanups = [];
   document.onkeydown = null;
+  document.onkeyup = null;
+}
+
+function addCleanup(cleanup) {
+  gameCleanups.push(cleanup);
+  return cleanup;
+}
+
+function addMobileControls(directionKeys = [], action = null) {
+  const wrap = document.createElement("div");
+  wrap.className = "mobile-controls";
+  wrap.setAttribute("aria-label", "أزرار التحكم باللمس");
+  const group = document.createElement("div");
+  group.className = "control-group";
+  const positions = [
+    {key:"ArrowUp",label:"▲",col:2,row:1},
+    {key:"ArrowLeft",label:"◀",col:1,row:2},
+    {key:"ArrowDown",label:"▼",col:2,row:2},
+    {key:"ArrowRight",label:"▶",col:3,row:2}
+  ];
+  function sendKey(key, down) {
+    document.dispatchEvent(new KeyboardEvent(down ? "keydown" : "keyup", {
+      key, code:key === " " ? "Space" : key, bubbles:true, cancelable:true
+    }));
+  }
+  directionKeys.forEach(key => {
+    const pos = positions.find(item => item.key === key);
+    if (!pos) return;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = pos.label;
+    button.style.gridColumn = String(pos.col);
+    button.style.gridRow = String(pos.row);
+    button.setAttribute("aria-label", key);
+    button.addEventListener("pointerdown", event => { event.preventDefault(); sendKey(key,true); });
+    ["pointerup","pointercancel","pointerleave"].forEach(type => button.addEventListener(type, () => sendKey(key,false)));
+    group.appendChild(button);
+  });
+  if (directionKeys.length) wrap.appendChild(group);
+  if (action) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "action-control";
+    button.textContent = action.label;
+    button.addEventListener("pointerdown", event => {
+      event.preventDefault();
+      if (action.callback) action.callback();
+      else { sendKey(action.key || " ",true); setTimeout(() => sendKey(action.key || " ",false),90); }
+    });
+    wrap.appendChild(button);
+  }
+  gameArea.appendChild(wrap);
+  return wrap;
 }
 
 function addTimer(timer) {
@@ -390,6 +444,7 @@ function startSnake() {
     }
   };
 
+  addMobileControls(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"]);
   addTimer(setInterval(tick, 130));
   restartButton(reset);
   reset();
@@ -725,6 +780,8 @@ function startRacing() {
     if (e.key === "ArrowRight") right = false;
   };
 
+  addMobileControls(["ArrowLeft","ArrowRight"]);
+
   function drawCar(x, y, color) {
     ctx.fillStyle = color;
     ctx.fillRect(x, y, 38, 65);
@@ -822,6 +879,8 @@ function startParkour() {
 
   canvas.addEventListener("click", jump);
 
+  addMobileControls([], {label:"اقفز",key:" "});
+
   function frame() {
     if (currentGame !== "parkour") return;
 
@@ -891,6 +950,8 @@ function startLaser() {
 
   document.onkeydown = e => { keys[e.key] = true; };
   document.onkeyup = e => { keys[e.key] = false; };
+
+  addMobileControls(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"]);
 
   function frame() {
     if (currentGame !== "laser") return;
@@ -1049,6 +1110,8 @@ function startStars() {
     if (e.key === "ArrowRight") right = false;
   };
 
+  addMobileControls(["ArrowLeft","ArrowRight"]);
+
   function frame() {
     if (currentGame !== "stars") return;
 
@@ -1132,7 +1195,7 @@ function startHorror3D() {
   gameArea.innerHTML = `
     <h3>🏚️ The Dark House</h3>
     <p>اجمع المفاتيح الثلاثة وابحث عن باب الخروج.</p>
-    <p>التحكم: W A S D للحركة و الأسهم للنظر.</p>
+    <p>على الكمبيوتر: W A S D للحركة والأسهم للنظر. على الهاتف: استخدم أزرار التحكم أسفل المشهد.</p>
     <p>المفاتيح: <b id="keysFound">0 / 3</b></p>
     <button id="start3D">ابدأ المغامرة</button>
     <div id="horrorScene" style="width:100%;height:430px;background:#020609;margin-top:12px;border-radius:10px;overflow:hidden"></div>
@@ -1287,15 +1350,35 @@ function createHorrorWorld() {
   document.addEventListener("keydown", onKeyDown);
   document.addEventListener("keyup", onKeyUp);
 
-  gameTimers.push({
-    type: "cleanup",
-    stop: () => {
-      document.removeEventListener("keydown", onKeyDown);
-      document.removeEventListener("keyup", onKeyUp);
-      renderer.dispose();
-    }
+  addCleanup(() => {
+    document.removeEventListener("keydown", onKeyDown);
+    document.removeEventListener("keyup", onKeyUp);
+    window.removeEventListener("resize", onResize);
+    renderer.dispose();
+    if (renderer.domElement.parentNode) renderer.domElement.parentNode.removeChild(renderer.domElement);
   });
 
+  function onResize() {
+    if (!container.isConnected) return;
+    const width = Math.max(1, container.clientWidth);
+    const height = Math.max(1, container.clientHeight);
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+    renderer.setSize(width, height);
+  }
+  window.addEventListener("resize", onResize);
+  addMobileControls(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"]);
+  const movePad = document.createElement("div");
+  movePad.className = "mobile-controls";
+  movePad.innerHTML = '<button type="button">⬆️ تقدم</button><button type="button">⬇️ تراجع</button><button type="button">↩️ يسار</button><button type="button">↪️ يمين</button>';
+  ["w","s","a","d"].forEach((key,index) => {
+    const button = movePad.querySelectorAll("button")[index];
+    const down = event => { event.preventDefault(); document.dispatchEvent(new KeyboardEvent("keydown",{key,bubbles:true})); };
+    const up = () => document.dispatchEvent(new KeyboardEvent("keyup",{key,bubbles:true}));
+    button.addEventListener("pointerdown",down);
+    ["pointerup","pointercancel","pointerleave"].forEach(type => button.addEventListener(type,up));
+  });
+  gameArea.appendChild(movePad);
   const clock = new THREE.Clock();
 
   function animate() {
@@ -1331,6 +1414,7 @@ function createHorrorWorld() {
     flashlight.target.position.copy(direction).add(camera.position);
 
     keys.forEach((key, index) => {
+      if (!key) return;
       key.rotation.y += delta * 2;
 
       if (camera.position.distanceTo(key.position) < 1.2) {
@@ -1372,3 +1456,42 @@ function createHorrorWorld() {
 // ==========================================
 
 console.log("JiNDO GAMES is ready!");
+
+// PWA: تثبيت الموقع والتشغيل دون إنترنت بعد الزيارة الأولى
+let deferredInstallPrompt = null;
+async function installSite() {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    document.getElementById("installNotice")?.remove();
+    return;
+  }
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  alert(isIOS
+    ? "لتثبيت الموقع على iPhone أو iPad: افتح الموقع في Safari، اضغط مشاركة، ثم اختر إضافة إلى الشاشة الرئيسية."
+    : "افتح قائمة المتصفح ⋮ ثم اختر تثبيت التطبيق أو إضافة إلى الشاشة الرئيسية. افتح كل لعبة تريد استخدامها دون إنترنت مرة واحدة أثناء الاتصال.");
+}
+function showInstallNotice() {
+  if (window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone) return;
+  if (document.getElementById("installNotice")) return;
+  const notice = document.createElement("section");
+  notice.id = "installNotice";
+  notice.className = "install-notice";
+  notice.innerHTML = '<p><strong>🎮 ثبّت JiNDO GAMES على جهازك!</strong><br>افتحه بسهولة، والعب دون إنترنت بعد تحميل الألعاب أول مرة.</p><div class="notice-actions"><button class="notice-install" id="noticeInstall">تثبيت الموقع</button><button class="notice-close" id="noticeClose">ليس الآن</button></div>';
+  document.body.appendChild(notice);
+  notice.querySelector("#noticeClose").addEventListener("click", () => notice.remove());
+  notice.querySelector("#noticeInstall").addEventListener("click", installSite);
+}
+window.addEventListener("beforeinstallprompt", event => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+});
+window.addEventListener("appinstalled", () => document.getElementById("installNotice")?.remove());
+document.getElementById("installApp")?.addEventListener("click", installSite);
+window.addEventListener("load", () => {
+  setTimeout(showInstallNotice, 900);
+  if ("serviceWorker" in navigator && location.protocol !== "file:") {
+    navigator.serviceWorker.register("./sw.js").catch(error => console.warn("Service worker:", error));
+  }
+});
