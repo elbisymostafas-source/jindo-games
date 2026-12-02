@@ -339,10 +339,13 @@ function gameMessage(text) {
   message.textContent = text;
 }
 
-function restartButton(callback) {
+function restartButton(callback, keepCurrentTasks = false) {
   const button = document.createElement("button");
   button.textContent = "إعادة اللعب";
-  button.addEventListener("click", callback);
+  button.addEventListener("click", () => {
+    if (!keepCurrentTasks) clearGameTasks();
+    callback();
+  });
   gameArea.appendChild(button);
 }
 
@@ -446,7 +449,7 @@ function startSnake() {
 
   addMobileControls(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"]);
   addTimer(setInterval(tick, 130));
-  restartButton(reset);
+  restartButton(reset, true);
   reset();
 }
 
