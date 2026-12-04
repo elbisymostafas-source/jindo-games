@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://elbisymostafas-source.github.io/jindo-games/sitemap.xml
